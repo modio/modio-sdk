@@ -4119,6 +4119,11 @@ MODIODLL_EXPORT CModioString* GetModioModInfoProfileURL(const CModioModInfo* Mod
 	return new CModioString{ ModInfo->Impl.ProfileURL };
 }
 
+MODIODLL_EXPORT CModioString* GetModioModInfoHomepageURL(const CModioModInfo* ModInfo)
+{
+	return new CModioString{ ModInfo->Impl.HomepageURL };
+}
+
 MODIODLL_EXPORT CModioUser* GetModioModInfoProfileSubmittedBy(const CModioModInfo* ModInfo)
 {
 	return new CModioUser{ ModInfo->Impl.ProfileSubmittedBy };
@@ -4272,6 +4277,13 @@ MODIODLL_EXPORT void SetModioModInfoProfileURL(CModioModInfo* Item, const CModio
 	if (Item != nullptr)
 	{
 		Item->Impl.ProfileURL = Modio::GetImpl(ProfileURL);
+	}
+}
+MODIODLL_EXPORT void SetModioModInfoHomepageURL(CModioModInfo* Item, const CModioString* HomepageURL)
+{
+	if (Item != nullptr)
+	{
+		Item->Impl.HomepageURL = Modio::GetImpl(HomepageURL);
 	}
 }
 MODIODLL_EXPORT void SetModioModInfoProfileSubmittedBy(CModioModInfo* Item, const CModioUser* ProfileSubmittedBy)

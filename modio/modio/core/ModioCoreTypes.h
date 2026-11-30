@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2021 mod.io Pty Ltd. <https://mod.io>
+ *  Copyright (C) 2021-2026 mod.io Pty Ltd. <https://mod.io>
  *
  *  This file is part of the mod.io SDK.
  *
@@ -527,6 +527,42 @@ namespace Modio
 	}
 
 	/// @docpublic
+	/// @brief Strong type for a guide ID
+	struct GuideID : public Modio::StrongInteger<std::int64_t>
+	{
+		using StrongInteger::StrongInteger;
+		/// @docinternal
+		/// @brief Default constructor
+		GuideID() : StrongInteger(-1) {}
+
+		/// @docinternal
+		/// @brief Compare the GameID to an invalid instance
+		constexpr bool IsValid() const
+		{
+			return *this != InvalidGuideID();
+		}
+
+		/// @docinternal
+		/// @brief Static function to an invalid GameID
+		static constexpr Modio::GuideID InvalidGuideID()
+		{
+			constexpr Modio::GuideID ID(-1);
+
+			return ID;
+		}
+	};
+
+	/// @docnone
+	/// @brief Transform the GameID into the underlying type
+	/// @param IdValue GameID value
+	/// @return A statically casted underlying GameID value
+	inline auto format_as(Modio::GuideID IdVal)
+	{
+		return static_cast<Modio::GuideID::UnderlyingType>(IdVal);
+	}
+
+
+	/// @docpublic
 	/// @brief Strong type representing a Guid as 16byte binary value
 	struct GuidV4
 	{
@@ -970,6 +1006,34 @@ namespace Modio
 		std::map<std::tuple<Modio::StorageLocation, Modio::StorageUsage>, Modio::FileSize> StorageData;
 	};
 
+	/// @docpublic
+	/// @brief Strong type representing an Uuid for a cook job
+	struct CookUuid
+	{
+		/// @docinternal
+		/// @brief Default constructor
+		CookUuid() = default;
+
+		/// @docpublic
+		/// @brief Explicit constructor
+		/// @param Uuid The Uuid for the cook job
+		explicit CookUuid(const std::string& Uuid) : InternalUuid(Uuid) {}
+
+		/// @docnone
+		const std::string& operator*() const
+		{
+			return InternalUuid;
+		}
+
+		/// @docnone
+		friend bool operator==(const Modio::CookUuid& A, const Modio::CookUuid& B)
+		{
+			return A.InternalUuid == B.InternalUuid;
+		}
+
+	private:
+		std::string InternalUuid;
+	};
 
 } // namespace Modio
 

@@ -8,7 +8,7 @@
  *
  */
 
-#import "ModioSDKHelper.h"
+#import "helpers/ModioSDKHelper.h"
 
 #include <modio/ModioSDK.h>
 

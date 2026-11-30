@@ -34,10 +34,13 @@
 	#include "modio/core/ModioServerInitializeOptions.h"
 	#include "modio/core/entities/ModioEntitlement.h"
 	#include "modio/core/entities/ModioEntitlementConsumptionStatusList.h"
+	#include "modio/core/entities/ModioCookLog.h"
 	#include "modio/core/entities/ModioModFileCookInfo.h"
 	#include "modio/core/entities/ModioModFileCookInfoList.h"
 	#include "modio/core/entities/ModioGameInfo.h"
 	#include "modio/core/entities/ModioGameInfoList.h"
+	#include "modio/core/entities/ModioGuideInfo.h"
+	#include "modio/core/entities/ModioGuideInfoList.h"
 	#include "modio/core/entities/ModioModCollection.h"
 	#include "modio/core/entities/ModioModCommunityOptions.h"
 	#include "modio/core/entities/ModioModDetails.h"
@@ -465,7 +468,22 @@ namespace Modio
 	/// @error HttpError::RateLimited|Too many frequent calls to the API. Wait some time and try again.
 	MODIOSDK_API void ListModFileCookInfoAsync(
 		Modio::ModID ModId, Modio::FilterParams Filter,
-									  std::function<void(Modio::ErrorCode, Modio::Optional<Modio::ModFileCookInfoList>)> Callback);
+		std::function<void(Modio::ErrorCode, Modio::Optional<Modio::ModFileCookInfoList>)> Callback);
+
+	/// @docpublic
+	/// @brief Fetches a verbose log of the cook process for a given cook UUID
+	/// @param CookUuid Cook UUID of the cook process to fetch the log
+	/// @param Platform Platform to fetch the log for.
+	/// @param Callback Callback invoked with a status code and an optional CookLog if it exists
+	/// @requires initialized-sdk
+	/// @requires no-rate-limiting
+	/// @errorcategory NetworkError|Couldn't connect to mod.io servers
+	/// @error GenericError::SDKNotInitialized|SDK not initialized
+	/// @error GenericError::BadParameter|The supplied cook UUID is empty, or the platform is not recognised
+	/// @error HttpError::RateLimited|Too many frequent calls to the API. Wait some time and try again.
+	MODIOSDK_API void GetCookLogAsync(
+		Modio::CookUuid CookUuid, Modio::ModfilePlatform Platform,
+		std::function<void(Modio::ErrorCode, Modio::Optional<Modio::CookLog>)> Callback);
 
 	/// @docpublic
 	/// @brief Downloads the logo for the specified mod. Will use existing file if it is already present on disk
@@ -782,8 +800,10 @@ namespace Modio
 	MODIOSDK_API std::string GetDefaultModInstallationDirectory(Modio::GameID GameID);
 
 	/// @docpublic
-	/// @brief Mute a user. This will prevent mod.io from returning mods authored by the muted user.
-	///	when performing searches.
+	/// @brief Mute a user. This prevents mod.io from returning mods authored by the muted user when performing
+	/// searches. On success, the SDK clears all of its cached API responses so that later results reflect the change.
+	/// Every query made afterwards, such as ListAllModsAsync, fetches fresh data from mod.io. Muting or unmuting
+	/// users and listing mods in rapid succession can therefore trigger rate limiting (HttpError::RateLimited).
 	/// @requires authenticated-user
 	/// @requires initialized-sdk
 	/// @param UserID ID of the User to mute
@@ -793,8 +813,10 @@ namespace Modio
 	MODIOSDK_API void MuteUserAsync(Modio::UserID UserID, std::function<void(Modio::ErrorCode)> Callback);
 
 	/// @docpublic
-	/// @brief Unmute a user. This will allow mod.io to mods authored by the previously muted user.
-	///	when performing searches.
+	/// @brief Unmute a user. This allows mod.io to return mods authored by the previously muted user when performing
+	/// searches. On success, the SDK clears all of its cached API responses so that later results reflect the change.
+	/// Every query made afterwards, such as ListAllModsAsync, fetches fresh data from mod.io. Muting or unmuting
+	/// users and listing mods in rapid succession can therefore trigger rate limiting (HttpError::RateLimited).
 	/// @requires authenticated-user
 	/// @requires initialized-sdk
 	/// @param UserID ID of the User to unmute
@@ -1432,6 +1454,19 @@ namespace Modio
 		Modio::UserRoleResourceType ResourceType,
 		std::function<void(Modio::ErrorCode, Modio::Optional<Modio::UserRoleInfoList>)> Callback);
 
+	/// @docpublic
+	/// @brief Provides a list of guides for the current game that match the parameters specified in the filter
+	/// @param Filter Modio::FilterParams object containing any filters that should be applied to the query
+	/// @param Callback Callback invoked with a status code and an optional GuideInfoList providing guide details
+	/// @requires initialized-sdk
+	/// @requires no-rate-limiting
+	/// @errorcategory NetworkError|Couldn't connect to mod.io servers
+	/// @error GenericError::SDKNotInitialized|SDK not initialized
+	/// @error HttpError::RateLimited|Too many frequent calls to the API. Wait some time and try again.
+	MODIOSDK_API void ListAllGuidesAsync(
+		Modio::FilterParams Filter,
+		std::function<void(Modio::ErrorCode, Modio::Optional<Modio::GuideInfoList>)> Callback);
+
 } // namespace Modio
 
 // Implementation headers
@@ -1439,6 +1474,7 @@ namespace Modio
 #ifndef MODIO_SEPARATE_COMPILATION
 	#include "modio/impl/SDKCore.ipp"
 	#include "modio/impl/SDKEnableModManagement.ipp"
+	#include "modio/impl/SDKGuides.ipp"
 	#include "modio/impl/SDKMetrics.ipp"
 	#include "modio/impl/SDKModCollections.ipp"
 	#include "modio/impl/SDKModManagement.ipp"

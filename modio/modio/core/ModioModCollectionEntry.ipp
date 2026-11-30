@@ -99,12 +99,15 @@ namespace Modio
 			RetriesRemainingThisSession = Modio::Detail::Constants::Configuration::DefaultNumberOfRetries;
 		}
 
-		// If we transition from pending installation to pending uninstall,
-		// clear the no retry flag and error code so that we will attempt to uninstall
-		if (CurrentState == ModState::InstallationPending && NewState == ModState::UninstallPending)
+		// If we transition to pending uninstall from any other state, clear the retry state left by earlier
+		// installation or update attempts so that we will attempt to uninstall. The never retry reason only describes
+		// why installation is not possible, so it must not prevent the mod from being removed.
+		if (CurrentState != ModState::UninstallPending && NewState == ModState::UninstallPending)
 		{
 			ClearModNoRetry();
 			LastErrorCode = {};
+			NeverRetryReason = {};
+			RetriesRemainingThisSession = Modio::Detail::Constants::Configuration::DefaultNumberOfRetries;
 		}
 
 		CurrentState.store(NewState);

@@ -16,10 +16,10 @@
 #undef PRAGMA_DEFAULT_VISIBILITY_END
 #include "HAL/PlatformMisc.h"
 #include "Misc/AssertionMacros.h"
-#include "ios/iOSPlatform.h"
-#include "ios/iOSPlatformCompilerSetup.h"
-#include "ios/iOSPlatformCompilerPreSetup.h"
-#include "ios/iOSPlatformAtomics.h"
+#include "iOS/iOSPlatform.h"
+#include "iOS/iOSPlatformCompilerSetup.h"
+#include "iOS/iOSPlatformCompilerPreSetup.h"
+#include "iOS/iOSPlatformAtomics.h"
 
 #pragma GCC diagnostic push
 

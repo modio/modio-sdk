@@ -32,6 +32,12 @@ namespace Modio::Detail
 					ResponseBodyBuffer, Modio::Detail::MuteAUserRequest.SetUserID(ID),
 					Modio::Detail::CachedResponse::Disallow, std::move(Self));
 
+				if (!ec)
+				{
+					// Cached responses (e.g. mod lists) may still contain content from the now-muted user
+					Detail::Services::GetGlobalService<Detail::CacheService>().ClearCache();
+				}
+
 				Self.complete(ec);
 				return;
 			}

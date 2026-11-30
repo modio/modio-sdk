@@ -8,6 +8,7 @@
  *
  */
 
+#include "modio/detail/ops/mod/GetCookLogOp.h"
 #include "modio/detail/ops/mod/GetModDependenciesOp.h"
 #include "modio/detail/ops/mod/GetModDetailsOp.h"
 #include "modio/detail/ops/mod/GetModInfoOp.h"
@@ -86,6 +87,20 @@ namespace Modio
 				Modio::Detail::ListModFileCookInfoAsync(ModId, Filter, Callback);
 			}
 		});
+	}
+
+	MODIOSDK_API void GetCookLogAsync(Modio::CookUuid CookUuid, Modio::ModfilePlatform Platform,
+									  std::function<void(Modio::ErrorCode, Modio::Optional<Modio::CookLog>)> Callback)
+	{
+		Modio::Detail::SDKSessionData::EnqueueTask(
+			[CookUuid = std::move(CookUuid), Platform,
+			 Callback = std::move(Callback)]() mutable {
+				if (Modio::Detail::RequireSDKIsInitialized(Callback) && Modio::Detail::RequireNotRateLimited(Callback) &&
+					Modio::Detail::RequireValidCookUuid(CookUuid, Callback))
+				{
+					Modio::Detail::GetCookLogAsync(CookUuid, Platform, Callback);
+				}
+			});
 	}
 // Disabled
 #if (0)

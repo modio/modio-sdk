@@ -18,6 +18,7 @@
 #include "modio/core/ModioLogger.h"
 #include "modio/core/ModioServices.h"
 #include "modio/detail/AsioWrapper.h"
+#include "modio/detail/ModioStringHelpers.h"
 #include "modio/detail/ModioProfiling.h"
 #include <cstdlib>
 #include <memory>
@@ -68,6 +69,43 @@ namespace Modio
 					/*Modio::Detail::Logger().Log(Modio::LogLevel::Trace, Modio::LogCategory::Http,
 												"Reading response body",
 												Request->GetParameters().GetFormattedResourcePath());*/
+					if (IsChunkedEncoding())
+					{
+						// Chunk framing can split across reads, so read until there is payload to return
+						ResponseBuffer.Clear();
+						Request->ResponseBodyReceivedLength = Request->ResponseDataBuffer.size();
+						while (true)
+						{
+							if (Request->ResponseDataBuffer.size())
+							{
+								{
+									Modio::ErrorCode ChunkError =
+										HandleChunkedEncoding(Request->ResponseDataBuffer, ResponseBuffer);
+									if (ChunkError)
+									{
+										// Final chunk is EndOfFile; payload decoded in this call is still delivered
+										Self.complete(ChunkError);
+										return;
+									}
+								}
+								if (ResponseBuffer.size())
+								{
+									Self.complete({});
+									return;
+								}
+							}
+
+							yield SSLConnectionReadSomeAsync(Request, Request->ResponseDataBuffer, SharedState,
+															 std::move(Self));
+							if (ec)
+							{
+								Self.complete(ec);
+								return;
+							}
+							Request->ResponseBodyReceivedLength += BytesLastRead;
+						}
+					}
+
 					if (Request->ResponseDataBuffer.size())
 					{
 						Request->ResponseBodyReceivedLength = Request->ResponseDataBuffer.size();
@@ -75,24 +113,15 @@ namespace Modio
 						ResponseBuffer.Clear();
 						// While we have any prebuffered response data from when we were looking for the response
 						// headers, stuff that data into the response
-
-						if (Modio::Optional<std::size_t> ExpectedLength = Request->GetContentLength())
+						while (Modio::Optional<Buffer> PrebufferedResponseData =
+								   Request->ResponseDataBuffer.TakeInternalBuffer())
 						{
-							while (Modio::Optional<Buffer> PrebufferedResponseData =
-									   Request->ResponseDataBuffer.TakeInternalBuffer())
-							{
-								ResponseBuffer.AppendBuffer(PrebufferedResponseData.take().value());
-							}
-
-							if (Request->ResponseBodyReceivedLength >= ExpectedLength.value())
-							{
-								Self.complete(Modio::make_error_code(Modio::GenericError::EndOfFile));
-								return;
-							}
+							ResponseBuffer.AppendBuffer(PrebufferedResponseData.take().value());
 						}
-						else
+
+						if (Request->ResponseBodyReceivedLength >= Request->GetContentLength().value_or(0))
 						{
-							Self.complete(HandleChunkedEncoding(Request->ResponseDataBuffer, ResponseBuffer));
+							Self.complete(Modio::make_error_code(Modio::GenericError::EndOfFile));
 							return;
 						}
 						Self.complete({});
@@ -118,23 +147,15 @@ namespace Modio
 						else
 						{
 							Request->ResponseBodyReceivedLength += BytesLastRead;
-							if (Modio::Optional<std::size_t> ExpectedLength = Request->GetContentLength())
+							while (Modio::Optional<Buffer> PrebufferedResponseData =
+									   Request->ResponseDataBuffer.TakeInternalBuffer())
 							{
-								while (Modio::Optional<Buffer> PrebufferedResponseData =
-										   Request->ResponseDataBuffer.TakeInternalBuffer())
-								{
-									ResponseBuffer.AppendBuffer(PrebufferedResponseData.take().value());
-								}
-
-								if (Request->ResponseBodyReceivedLength >= ExpectedLength.value())
-								{
-									Self.complete(Modio::make_error_code(Modio::GenericError::EndOfFile));
-									return;
-								}
+								ResponseBuffer.AppendBuffer(PrebufferedResponseData.take().value());
 							}
-							else
+
+							if (Request->ResponseBodyReceivedLength >= Request->GetContentLength().value_or(0))
 							{
-								Self.complete(HandleChunkedEncoding(Request->ResponseDataBuffer, ResponseBuffer));
+								Self.complete(Modio::make_error_code(Modio::GenericError::EndOfFile));
 								return;
 							}
 							Self.complete({});
@@ -144,43 +165,80 @@ namespace Modio
 				}
 			}
 
-			// TODO: @modio-nx detect EOF condition in chunked encoding
+			bool IsChunkedEncoding()
+			{
+				Modio::Optional<std::string> TransferEncoding = Request->GetHeaderValue("Transfer-Encoding");
+				if (!TransferEncoding.has_value())
+				{
+					return false;
+				}
+
+				return Modio::Detail::String::MatchesCaseInsensitive(TransferEncoding.value(), "chunked");
+			}
+
+			/// @brief Decodes buffered chunked data into ParsedData. Incomplete framing is left in InChunkedData.
+			/// @return EndOfFile after the zero-length chunk, InvalidResponse for malformed framing, otherwise success.
+			/// Success with nothing appended means the caller must read more data.
 			Modio::ErrorCode HandleChunkedEncoding(Modio::Detail::DynamicBuffer InChunkedData,
 												   Modio::Detail::DynamicBuffer ParsedData)
 			{
 				// Do we have any unfiltered data left?
 				while (InChunkedData.size())
 				{
+					// The CRLF after chunk data can arrive in a later read, so track how much is still owed
+					if (Request->ChunkTrailerBytesRemaining > 0)
+					{
+						std::size_t NumBytesToSkip =
+							std::min(InChunkedData.size(), Request->ChunkTrailerBytesRemaining);
+						InChunkedData.consume(NumBytesToSkip);
+						Request->ChunkTrailerBytesRemaining -= NumBytesToSkip;
+						continue;
+					}
+
 					// If we were at a chunk boundary earlier
 					if (Request->CurrentChunkSizeRemaining == 0)
 					{
 						// Search the first 1kb approx of our response
 						Modio::Detail::Buffer SearchBuffer(std::min<std::size_t>(1000, InChunkedData.size()));
 						Modio::Detail::BufferCopy(SearchBuffer, InChunkedData);
-						// Pattern matches any hex number followed by an optional semicolon and other characters until a
-						// CRLF
-						std::regex ChunkSizePattern("^(\r\n)?([a-fA-f0-9]+)(;.*?)?\r\n");
+						// Hex size, optional chunk extensions, CRLF
+						std::regex ChunkSizePattern("^([a-fA-F0-9]+)(;[^\r\n]*)?\r\n");
 						std::cmatch ChunkSizeMatches;
 						// if the buffer begins with a chunk header
 						if (std::regex_search((const char*) SearchBuffer.begin(), (const char*) SearchBuffer.end(),
 											  ChunkSizeMatches, ChunkSizePattern))
 						{
 							// extract the chunk size from the header
-							std::string MatchString = ChunkSizeMatches[2].str();
-							Request->CurrentChunkSizeRemaining = strtoull(MatchString.c_str(), nullptr, 16);
-							// todo: @modio-nx handle zero length chunk, that should indicate EOF
-							if (Request->CurrentChunkSizeRemaining == 0)
-							{
-								return Modio::make_error_code(Modio::GenericError::EndOfFile);
-							}
+							std::string MatchString = ChunkSizeMatches[1].str();
+							std::size_t ChunkSize = strtoull(MatchString.c_str(), nullptr, 16);
 							// Advance/consume/skip past the chunk header so we're only copying actual response data
 							std::size_t ChunkHeaderLength = ChunkSizeMatches[0].second - ChunkSizeMatches[0].first;
 							InChunkedData.consume(ChunkHeaderLength);
+							if (ChunkSize == 0)
+							{
+								// Final chunk. Trailers are only skipped if already buffered
+								std::regex TrailerPattern("^([^\r\n]+\r\n)*\r\n");
+								Modio::Detail::Buffer TrailerBuffer(std::min<std::size_t>(1000, InChunkedData.size()));
+								Modio::Detail::BufferCopy(TrailerBuffer, InChunkedData);
+								std::cmatch TrailerMatches;
+								if (std::regex_search((const char*) TrailerBuffer.begin(),
+													  (const char*) TrailerBuffer.end(), TrailerMatches,
+													  TrailerPattern))
+								{
+									InChunkedData.consume(TrailerMatches[0].second - TrailerMatches[0].first);
+								}
+								return Modio::make_error_code(Modio::GenericError::EndOfFile);
+							}
+							Request->CurrentChunkSizeRemaining = ChunkSize;
+						}
+						else if (InChunkedData.size() >= 1000)
+						{
+							// The whole search window holds no header, so more data won't help
+							return Modio::make_error_code(Modio::HttpError::InvalidResponse);
 						}
 						else
 						{
-							// we didn't have enough data remaining in the buffer for a full chunk header, so don't
-							// process any more data
+							// Incomplete header, the caller must read more
 							return {};
 						}
 					}
@@ -195,7 +253,8 @@ namespace Modio
 					Request->CurrentChunkSizeRemaining -= NumBytesToCopy;
 					if (Request->CurrentChunkSizeRemaining == 0)
 					{
-						InChunkedData.consume(2);
+						// The CRLF after the data may not have arrived yet
+						Request->ChunkTrailerBytesRemaining = 2;
 					}
 				}
 				return {};

@@ -79,7 +79,7 @@ namespace Modio
 			ValidateDiskSpaceForArchiveOp(Modio::filesystem::path& OutputPath,
 										  std::vector<ArchiveFileImplementation::ArchiveEntry>::iterator ArchiveBegin,
 										  std::vector<ArchiveFileImplementation::ArchiveEntry>::iterator ArchiveEnd,
-										  Modio::Optional<Modio::ModID> ModId)
+										  Modio::Optional<Modio::ModID> ModId, bool /*IsTempMod*/ = false)
 				: OutputPath(OutputPath),
 				  ModId(ModId),
 				  Requirements(ComputeDiskRequirementsForArchive(ArchiveBegin, ArchiveEnd)),
@@ -87,7 +87,7 @@ namespace Modio
 			{}
 
 			ValidateDiskSpaceForArchiveOp(Modio::filesystem::path& OutputPath, size_t DiskSize, size_t NumberOfFiles,
-										  Modio::Optional<Modio::ModID> ModId)
+										  Modio::Optional<Modio::ModID> ModId, bool /*IsTempMod*/ = false)
 				: OutputPath(OutputPath),
 				  ModId(ModId),
 				  Requirements({DiskSize, NumberOfFiles}),
@@ -128,20 +128,21 @@ namespace Modio
 		auto ValidateDiskSpaceForArchiveAsync(Modio::filesystem::path& OutputPath,
 											  std::vector<ArchiveFileImplementation::ArchiveEntry>::iterator Begin,
 											  std::vector<ArchiveFileImplementation::ArchiveEntry>::iterator End,
-											  Modio::Optional<Modio::ModID> ModId, CompletionTokenType&& Token)
+											  Modio::Optional<Modio::ModID> ModId, bool IsTempMod,
+											  CompletionTokenType&& Token)
 		{
 			return ModioAsio::async_compose<CompletionTokenType, void(Modio::ErrorCode)>(
-				ValidateDiskSpaceForArchiveOp(OutputPath, Begin, End, ModId), Token,
+				ValidateDiskSpaceForArchiveOp(OutputPath, Begin, End, ModId, IsTempMod), Token,
 				Modio::Detail::Services::GetGlobalContext().get_executor());
 		}
 
 		template<typename CompletionTokenType>
 		auto ValidateDiskSpaceForArchiveAsync(Modio::filesystem::path& OutputPath, size_t DiskSize,
-											  size_t NumberOfFiles, Modio::Optional<Modio::ModID> ModId,
+											  size_t NumberOfFiles, Modio::Optional<Modio::ModID> ModId, bool IsTempMod, 
 											  CompletionTokenType&& Token)
 		{
 			return ModioAsio::async_compose<CompletionTokenType, void(Modio::ErrorCode)>(
-				ValidateDiskSpaceForArchiveOp(OutputPath, DiskSize, NumberOfFiles, ModId), Token,
+				ValidateDiskSpaceForArchiveOp(OutputPath, DiskSize, NumberOfFiles, ModId, IsTempMod), Token,
 				Modio::Detail::Services::GetGlobalContext().get_executor());
 		}
 

@@ -42,6 +42,7 @@ namespace Modio
 				Modio::filesystem::path RootDirectoryToExtractTo {};
 				Modio::Detail::DynamicBuffer FileData {};
 				std::uintmax_t BytesProcessed {};
+				std::uintmax_t BytesExtracted {};
 				Modio::Detail::File DestinationFile;
 				Modio::Optional<std::weak_ptr<Modio::ModProgressInfo>> ProgressInfo {};
 
@@ -62,7 +63,7 @@ namespace Modio
 			{
 				Impl = std::make_shared<ExtractEntryImpl>(ExtractEntryImpl {
 					Modio::Detail::File(ArchiveFileImpl->FilePath, Modio::Detail::FileMode::ReadOnly, false),
-					ArchiveFileImpl, EntryToExtract, RootDirectoryToExtractTo, Modio::Detail::DynamicBuffer {}, 0u,
+					ArchiveFileImpl, EntryToExtract, RootDirectoryToExtractTo, Modio::Detail::DynamicBuffer {}, 0u, 0u,
 					Modio::Detail::File(RootDirectoryToExtractTo / EntryToExtract.FilePath,
 										Modio::Detail::FileMode::ReadWrite, true),
 					ProgressInfo,
@@ -121,6 +122,7 @@ namespace Modio
 						ec = {};
 
 						Impl->BytesProcessed += Impl->FileData.size();
+
 						// Checking for size here means we can assume there will be an internal buffer to take from
 						// filedata
 						if (Impl->FileData.size() == 0)
@@ -145,6 +147,19 @@ namespace Modio
 							Impl->ZStream.write(Impl->ZState, Modio::Detail::Zlib::Flush::none, Impl->DeflateStatus);
 							if (!Impl->DeflateStatus || Impl->DeflateStatus == Modio::ZlibError::EndOfStream)
 							{
+								Impl->BytesExtracted += Impl->ZState.total_out;
+								if (Impl->BytesExtracted > Impl->EntryToExtract.UncompressedSize)
+								{
+									Modio::Detail::Logger().Log(
+										Modio::LogLevel::Error, Modio::LogCategory::Compression,
+										"Error extracting file entry {} in Deflate. Attempting to write more bytes to "
+										"disk than the uncompressed file header allows. Extracted file should be {} "
+										"bytes in size",
+										Impl->EntryToExtract.FilePath.string(), Impl->EntryToExtract.UncompressedSize);
+									Self.complete(Modio::make_error_code(Modio::FilesystemError::WriteError));
+									return;
+								}
+
 								// Copy the required range out of the pre-allocated buffer
 								yield Impl->DestinationFile.WriteAsync(
 									Impl->DecompressedData->CopyRange(0, Impl->ZState.total_out), std::move(Self));

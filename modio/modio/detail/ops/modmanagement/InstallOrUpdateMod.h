@@ -274,8 +274,8 @@ namespace Modio
 						return;
 					}
 
-					yield Modio::Detail::ExtractAllFilesAsync(DownloadPath, CollectionEntry->GetPath(), Mod, ModProgress,
-															  std::move(Self));
+					yield Modio::Detail::ExtractAllFilesAsync(DownloadPath, CollectionEntry->GetPath(), Mod,
+															  ModProgress, IsTempMod, std::move(Self));
 					if (ec)
 					{
 						Modio::Detail::SDKSessionData::FinishModDownloadOrUpdate();

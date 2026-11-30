@@ -18,9 +18,12 @@
 #include "modio/core/ModioServices.h"
 #include "modio/core/ModioServerInitializeOptions.h"
 #include "modio/core/entities/ModioModCollection.h"
+#include "modio/core/entities/ModioCookLog.h"
 #include "modio/core/entities/ModioTransactionRecord.h"
 #include "modio/core/entities/ModioGameInfo.h"
 #include "modio/core/entities/ModioGameInfoList.h"
+#include "modio/core/entities/ModioGuideInfo.h"
+#include "modio/core/entities/ModioGuideInfoList.h"
 #include "modio/core/entities/ModioUserList.h"
 #include "modio/core/entities/ModioUserRatingList.h"
 #include "modio/core/entities/ModioModFileCookInfoList.h"
@@ -56,6 +59,8 @@ namespace Modio
 				return false;
 			}
 		}
+		template bool RequireSDKIsInitialized<Modio::Optional<Modio::CookLog>>(
+			std::function<void(Modio::ErrorCode, Modio::Optional<Modio::CookLog>)>&);
 		template bool RequireSDKIsInitialized<Modio::Optional<Modio::ModFileCookInfoList>>(
 			std::function<void(Modio::ErrorCode, Modio::Optional<Modio::ModFileCookInfoList>)>&);
 		template bool RequireSDKIsInitialized<Modio::Optional<Modio::ModCollectionInfoList>>(
@@ -89,6 +94,8 @@ namespace Modio
 			std::function<void(Modio::ErrorCode, Modio::Optional<Modio::UserSubscriptionListChangeType>)>&);
 		template bool RequireSDKIsInitialized<Modio::Optional<Modio::GameInfoList>>(
 			std::function<void(Modio::ErrorCode, Modio::Optional<Modio::GameInfoList>)>&);
+		template bool RequireSDKIsInitialized<Modio::Optional<Modio::GuideInfoList>>(
+			std::function<void(Modio::ErrorCode, Modio::Optional<Modio::GuideInfoList>)>&);
 		template bool RequireSDKIsInitialized<Modio::Optional<Modio::UserRatingList>>(
 			std::function<void(Modio::ErrorCode, Modio::Optional<Modio::UserRatingList>)>&);
 		template bool RequireSDKIsInitialized<Modio::Optional<Modio::EntitlementConsumptionStatusList>>(
@@ -276,6 +283,8 @@ namespace Modio
 				return false;
 			}
 		}
+		template bool RequireNotRateLimited<Modio::Optional<Modio::CookLog>>(
+			std::function<void(Modio::ErrorCode, Modio::Optional<Modio::CookLog>)>&);
 		template bool RequireNotRateLimited<Modio::Optional<Modio::ModFileCookInfoList>>(
 			std::function<void(Modio::ErrorCode, Modio::Optional<Modio::ModFileCookInfoList>)>&);
 		template bool RequireNotRateLimited<>(std::function<void(Modio::ErrorCode)>&);
@@ -292,6 +301,8 @@ namespace Modio
 			std::function<void(Modio::ErrorCode, Modio::Optional<Modio::GameInfo>)>&);
 		template bool RequireNotRateLimited<Modio::Optional<Modio::GameInfoList>>(
 			std::function<void(Modio::ErrorCode, Modio::Optional<Modio::GameInfoList>)>&);
+		template bool RequireNotRateLimited<Modio::Optional<Modio::GuideInfoList>>(
+			std::function<void(Modio::ErrorCode, Modio::Optional<Modio::GuideInfoList>)>&);
 		template bool RequireNotRateLimited<Modio::Optional<std::string>>(
 			std::function<void(Modio::ErrorCode, Modio::Optional<std::string>)>&);
 		template bool RequireNotRateLimited<Modio::Optional<Modio::ModInfo>>(
@@ -726,6 +737,25 @@ namespace Modio
 		template bool RequireValidModID<Modio::Optional<std::string>>(
 			const Modio::ModID&, std::function<void(Modio::ErrorCode, Modio::Optional<std::string>)>&);
 		template bool RequireValidModID<>(const Modio::ModID&, std::function<void(Modio::ErrorCode)>&);
+
+		template<typename... OtherArgs>
+		bool RequireValidCookUuid(const Modio::CookUuid& Uuid,
+								  std::function<void(Modio::ErrorCode, OtherArgs...)>& Handler)
+		{
+			if (!(*Uuid).empty())
+			{
+				return true;
+			}
+			ModioAsio::post(Modio::Detail::Services::GetGlobalContext().get_executor(),
+					   [CompletionHandler =
+							std::forward<std::function<void(Modio::ErrorCode, OtherArgs...)>>(Handler)]() mutable {
+						   CompletionHandler(Modio::make_error_code(Modio::GenericError::BadParameter),
+											 (OtherArgs {})...);
+					   });
+			return false;
+		}
+		template bool RequireValidCookUuid<Modio::Optional<Modio::CookLog>>(
+			const Modio::CookUuid&, std::function<void(Modio::ErrorCode, Modio::Optional<Modio::CookLog>)>&);
 
 		template<typename... OtherArgs>
 		bool RequireAllModIDsValid(const std::vector<Modio::ModID>& Mods,

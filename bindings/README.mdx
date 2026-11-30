@@ -1246,6 +1246,49 @@ Provides a list of mod file cook info objects for a given Mod ID, that match the
 
 
 
+### GetCookLogAsync
+
+
+
+
+
+```cpp
+void GetCookLogAsync(Modio::CookUuid CookUuid, Modio::ModfilePlatform Platform, std::function<void (Modio::ErrorCode, Modio::Optional<Modio::CookLog>)> Callback)
+```
+
+Fetches a verbose log of the cook process for a given cook UUID
+
+#### Requirements
+
+* _initialized-sdk_
+* _no-rate-limiting_
+
+#### Parameters
+
+<RefTable colWidths={['30%', '30%', '40%']} stripes="odd">
+| | |
+|-|-|
+|CookUuid|Cook UUID of the cook process to fetch the log| 
+|Platform|Platform to fetch the log for.| 
+|Callback|Callback invoked with a status code and an optional CookLog if it exists| 
+</RefTable>
+
+#### Error Values
+
+<RefTable colWidths={['30%']} stripes="odd">
+| | |
+|-|-|
+|GenericError::SDKNotInitialized|SDK not initialized
+|GenericError::BadParameter|The supplied cook UUID is empty, or the platform is not recognised
+|HttpError::RateLimited|Too many frequent calls to the API. Wait some time and try again.
+|NetworkError|Couldn't connect to mod.io servers
+</RefTable>
+
+
+
+
+
+
 ### GetModMediaAsync
 
 
@@ -2119,7 +2162,7 @@ The default mod installation directory for the specified game on the current pla
 void MuteUserAsync(Modio::UserID UserID, std::function<void (Modio::ErrorCode)> Callback)
 ```
 
-Mute a user. This will prevent mod.io from returning mods authored by the muted user.	when performing searches.
+Mute a user. This prevents mod.io from returning mods authored by the muted user when performing searches. On success, the SDK clears all of its cached API responses so that later results reflect the change. Every query made afterwards, such as ListAllModsAsync, fetches fresh data from mod.io. Muting or unmuting users and listing mods in rapid succession can therefore trigger rate limiting (HttpError::RateLimited).
 
 #### Requirements
 
@@ -2159,7 +2202,7 @@ Mute a user. This will prevent mod.io from returning mods authored by the muted 
 void UnmuteUserAsync(Modio::UserID UserID, std::function<void (Modio::ErrorCode)> Callback)
 ```
 
-Unmute a user. This will allow mod.io to mods authored by the previously muted user.	when performing searches.
+Unmute a user. This allows mod.io to return mods authored by the previously muted user when performing searches. On success, the SDK clears all of its cached API responses so that later results reflect the change. Every query made afterwards, such as ListAllModsAsync, fetches fresh data from mod.io. Muting or unmuting users and listing mods in rapid succession can therefore trigger rate limiting (HttpError::RateLimited).
 
 #### Requirements
 
@@ -3910,6 +3953,47 @@ returns the list of roles that this user has in regards to the current game
 
 
 
+### ListAllGuidesAsync
+
+
+
+
+
+```cpp
+void ListAllGuidesAsync(Modio::FilterParams Filter, std::function<void (Modio::ErrorCode, Modio::Optional<Modio::GuideInfoList>)> Callback)
+```
+
+Provides a list of guides for the current game that match the parameters specified in the filter
+
+#### Requirements
+
+* _initialized-sdk_
+* _no-rate-limiting_
+
+#### Parameters
+
+<RefTable colWidths={['30%', '30%', '40%']} stripes="odd">
+| | |
+|-|-|
+|Filter|Modio::FilterParams object containing any filters that should be applied to the query| 
+|Callback|Callback invoked with a status code and an optional GuideInfoList providing guide details| 
+</RefTable>
+
+#### Error Values
+
+<RefTable colWidths={['30%']} stripes="odd">
+| | |
+|-|-|
+|GenericError::SDKNotInitialized|SDK not initialized
+|HttpError::RateLimited|Too many frequent calls to the API. Wait some time and try again.
+|NetworkError|Couldn't connect to mod.io servers
+</RefTable>
+
+
+
+
+
+
 
 
 
@@ -3980,7 +4064,7 @@ Helper class to strongly type bitfield operations
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`StorageType`](#_2048868801776) | Internal |  |
+| [`StorageType`](#_2729781027264) | Internal |  |
 </RefTable>
 
 
@@ -4052,7 +4136,7 @@ Retrieve the size of the internal list
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`ListType`](#_2048897729952) | InternalList |  |
+| [`ListType`](#_2729810052464) | InternalList |  |
 </RefTable>
 
 
@@ -4107,13 +4191,13 @@ Class specifying the parameters to submit when creating a mod file
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | RootDirectory | Path to a directory to treat as the root of the mod. The SDK will compress all contents of this folder into a .zip archive, with a relative path based on this directory. This directory will not be created itself, the contents will exist at the top level of the archive. |
-| [`Modio::Optional<std::string>`](#_2048893356192) | Version | Optional version string for this modfile release |
-| [`Modio::Optional<std::string>`](#_2048893356192) | Changelog | Optional changelog string for this modfile release |
-| [`Modio::Optional<_Bool>`](#_2048899108560) | bSetAsActive | Should this mod be set as active/latest release? Defaults to true if not set. |
-| [`Modio::Optional<std::string>`](#_2048893356192) | MetadataBlob | Optional metadata blob for this mod |
-| [`Modio::Optional<std::vector<Modio::Metadata> >`](#_2048879578768) | MetadataKvp | Optional key-value-pair metadata for this mod |
-| [`Modio::Optional<std::vector<Modio::ModfilePlatform> >`](#_2048879821296) | Platforms | Optional vector of platforms for this modfile |
+| [`std::string`](#_2729792686000) | RootDirectory | Path to a directory to treat as the root of the mod. The SDK will compress all contents of this folder into a .zip archive, with a relative path based on this directory. This directory will not be created itself, the contents will exist at the top level of the archive. |
+| [`Modio::Optional<std::string>`](#_2729805584768) | Version | Optional version string for this modfile release |
+| [`Modio::Optional<std::string>`](#_2729805584768) | Changelog | Optional changelog string for this modfile release |
+| [`Modio::Optional<_Bool>`](#_2729811367200) | bSetAsActive | Should this mod be set as active/latest release? Defaults to true if not set. |
+| [`Modio::Optional<std::string>`](#_2729805584768) | MetadataBlob | Optional metadata blob for this mod |
+| [`Modio::Optional<std::vector<Modio::Metadata> >`](#_2729791791840) | MetadataKvp | Optional key-value-pair metadata for this mod |
+| [`Modio::Optional<std::vector<Modio::ModfilePlatform> >`](#_2729792034432) | Platforms | Optional vector of platforms for this modfile |
 </RefTable>
 
 
@@ -4132,19 +4216,19 @@ Class specifying the parameters to submit when creating a mod
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | PathToLogoFile | Path to the logo for the mod. Must point to a valid file on disk or the mod will not be created on the server. |
-| [`std::string`](#_2048880497008) | Name | The name of the mod |
-| [`std::string`](#_2048880497008) | Summary | A brief summary of what the mod is |
-| [`Modio::Optional<std::string>`](#_2048893356192) | NamePath | Optional override for the name 'slug' in the mod's URL |
-| [`Modio::Optional<Modio::ObjectVisibility>`](#_2048899709392) | Visibility | Optional override for the mod's visibility status. Defaults to Public (1) |
-| [`Modio::Optional<std::string>`](#_2048893356192) | Description | Optional long description of the mod |
-| [`Modio::Optional<std::string>`](#_2048893356192) | HomepageURL | Optional URL to the mod's homepage. Must be a valid URL |
-| [`Modio::Optional<std::size_t>`](#_2048900103728) | Stock | Optional quantity limit on the mod |
-| [`Modio::Optional<Modio::ProfileMaturity>`](#_2048900333792) | MaturityRating | Bitwise mask of flags indicating mature content |
-| [`Modio::Optional<Modio::ModCommunityOptionsFlags>`](#_2048900570528) | CommunityOptions | Community options for the mod |
-| [`Modio::Optional<std::string>`](#_2048893356192) | MetadataBlob | Optional metadata blob for this mod |
-| [`Modio::Optional<std::vector<Modio::Metadata> >`](#_2048879578768) | MetadataKvp | Optional key-value-pair metadata for this mod |
-| [`Modio::Optional<std::vector<std::string> >`](#_2048900809312) | Tags | Optional list of mod tags. All tags must be supported by the parent game to be applied |
+| [`std::string`](#_2729792686000) | PathToLogoFile | Path to the logo for the mod. Must point to a valid file on disk or the mod will not be created on the server. |
+| [`std::string`](#_2729792686000) | Name | The name of the mod |
+| [`std::string`](#_2729792686000) | Summary | A brief summary of what the mod is |
+| [`Modio::Optional<std::string>`](#_2729805584768) | NamePath | Optional override for the name 'slug' in the mod's URL |
+| [`Modio::Optional<Modio::ObjectVisibility>`](#_2729811984624) | Visibility | Optional override for the mod's visibility status. Defaults to Public (1) |
+| [`Modio::Optional<std::string>`](#_2729805584768) | Description | Optional long description of the mod |
+| [`Modio::Optional<std::string>`](#_2729805584768) | HomepageURL | Optional URL to the mod's homepage. Must be a valid URL |
+| [`Modio::Optional<std::size_t>`](#_2729812379008) | Stock | Optional quantity limit on the mod |
+| [`Modio::Optional<Modio::ProfileMaturity>`](#_2729812609104) | MaturityRating | Bitwise mask of flags indicating mature content |
+| [`Modio::Optional<Modio::ModCommunityOptionsFlags>`](#_2729812845856) | CommunityOptions | Community options for the mod |
+| [`Modio::Optional<std::string>`](#_2729805584768) | MetadataBlob | Optional metadata blob for this mod |
+| [`Modio::Optional<std::vector<Modio::Metadata> >`](#_2729791791840) | MetadataKvp | Optional key-value-pair metadata for this mod |
+| [`Modio::Optional<std::vector<std::string> >`](#_2729813101136) | Tags | Optional list of mod tags. All tags must be supported by the parent game to be applied |
 </RefTable>
 
 
@@ -4163,11 +4247,11 @@ Class specifying the parameters to submit when creating a mod source file
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | RootDirectory | Path to a directory to treat as the root of the mod source. The SDK will compress all contents of this folder into a .zip archive, with a relative path based on this directory. This directory will not be created itself, the contents will exist at the top level of the archive. |
-| [`Modio::Optional<std::string>`](#_2048893356192) | Version | Optional version string for this modfile release |
-| [`Modio::Optional<std::string>`](#_2048893356192) | Changelog | Optional changelog string for this modfile release |
-| [`Modio::Optional<std::string>`](#_2048893356192) | MetadataBlob | Optional metadata blob for this mod |
-| [`Modio::Optional<std::vector<Modio::ModfilePlatform> >`](#_2048879821296) | Platforms | Optional vector of platforms for this modfile |
+| [`std::string`](#_2729792686000) | RootDirectory | Path to a directory to treat as the root of the mod source. The SDK will compress all contents of this folder into a .zip archive, with a relative path based on this directory. This directory will not be created itself, the contents will exist at the top level of the archive. |
+| [`Modio::Optional<std::string>`](#_2729805584768) | Version | Optional version string for this modfile release |
+| [`Modio::Optional<std::string>`](#_2729805584768) | Changelog | Optional changelog string for this modfile release |
+| [`Modio::Optional<std::string>`](#_2729805584768) | MetadataBlob | Optional metadata blob for this mod |
+| [`Modio::Optional<std::vector<Modio::ModfilePlatform> >`](#_2729792034432) | Platforms | Optional vector of platforms for this modfile |
 </RefTable>
 
 
@@ -4186,18 +4270,18 @@ Class specifying fields to update for a mod
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::Optional<std::string>`](#_2048893356192) | Name | The name of the mod |
-| [`Modio::Optional<std::string>`](#_2048893356192) | Summary | A brief summary of what the mod is |
-| [`Modio::Optional<std::string>`](#_2048893356192) | NamePath | Optional override for the name 'slug' in the mod's URL |
-| [`Modio::Optional<Modio::ObjectVisibility>`](#_2048899709392) | Visibility | Optional override for the mod's visibility status. Defaults to Public (1) |
-| [`Modio::Optional<std::string>`](#_2048893356192) | Description | Optional long description of the mod |
-| [`Modio::Optional<std::string>`](#_2048893356192) | HomepageURL | Optional URL to the mod's homepage. Must be a valid URL |
-| [`Modio::Optional<Modio::MaturityOption>`](#_2048901095536) | MaturityRating | Bitwise mask of flags indicating mature content |
-| [`Modio::Optional<Modio::ModCommunityOptionsFlags>`](#_2048900570528) | CommunityOptions | Community options for the mod |
-| [`Modio::Optional<std::string>`](#_2048893356192) | MetadataBlob | Optional metadata blob for this mod |
-| [`Modio::Optional<std::vector<Modio::Metadata> >`](#_2048879578768) | MetadataKvp | Optional key-value-pair metadata for this mod |
-| [`Modio::Optional<std::string>`](#_2048893356192) | LogoPath | Optional path to a new logo image |
-| [`Modio::Optional<std::vector<std::string> >`](#_2048900809312) | Tags | Optional tags vector for this mod |
+| [`Modio::Optional<std::string>`](#_2729805584768) | Name | The name of the mod |
+| [`Modio::Optional<std::string>`](#_2729805584768) | Summary | A brief summary of what the mod is |
+| [`Modio::Optional<std::string>`](#_2729805584768) | NamePath | Optional override for the name 'slug' in the mod's URL |
+| [`Modio::Optional<Modio::ObjectVisibility>`](#_2729811984624) | Visibility | Optional override for the mod's visibility status. Defaults to Public (1) |
+| [`Modio::Optional<std::string>`](#_2729805584768) | Description | Optional long description of the mod |
+| [`Modio::Optional<std::string>`](#_2729805584768) | HomepageURL | Optional URL to the mod's homepage. Must be a valid URL |
+| [`Modio::Optional<Modio::MaturityOption>`](#_2729813387440) | MaturityRating | Bitwise mask of flags indicating mature content |
+| [`Modio::Optional<Modio::ModCommunityOptionsFlags>`](#_2729812845856) | CommunityOptions | Community options for the mod |
+| [`Modio::Optional<std::string>`](#_2729805584768) | MetadataBlob | Optional metadata blob for this mod |
+| [`Modio::Optional<std::vector<Modio::Metadata> >`](#_2729791791840) | MetadataKvp | Optional key-value-pair metadata for this mod |
+| [`Modio::Optional<std::string>`](#_2729805584768) | LogoPath | Optional path to a new logo image |
+| [`Modio::Optional<std::vector<std::string> >`](#_2729813101136) | Tags | Optional tags vector for this mod |
 </RefTable>
 
 
@@ -4212,7 +4296,7 @@ Class storing a set of filter parameters for use in [`ListAllModsAsync`](#listal
 #### Enums
 
 
-##### SortFieldType {#_2048904272032} 
+##### SortFieldType {#_2729816284288} 
 
 Enum indicating which field should be used to sort the results.
 
@@ -4234,7 +4318,7 @@ Enum indicating which field should be used to sort the results.
 
 
 
-##### SortDirection {#_2048904272576} 
+##### SortDirection {#_2729816284832} 
 
 Enum indicating which direction sorting should be applied
 
@@ -4250,7 +4334,7 @@ Enum indicating which direction sorting should be applied
 
 
 
-##### RevenueFilterType {#_2048904273696} 
+##### RevenueFilterType {#_2729816285952} 
 
 Enum indicating filtering options based off revenue type
 
@@ -4268,7 +4352,7 @@ Enum indicating filtering options based off revenue type
 
 
 
-##### Timespan {#_2048904274672} 
+##### Timespan {#_2729816286928} 
 
 Enum indicating the timespan results should be restricted to
 
@@ -4956,25 +5040,25 @@ Default FilterParams constructor. Sorts by mod ID in ascending order and returns
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`SortFieldType`](#_2048904272032) | SortField |  |
-| [`SortDirection`](#_2048904272576) | Direction |  |
-| [`std::vector<Modio::UserID>`](#_2048904281200) | IncludedAuthorUserIds |  |
-| [`std::vector<Modio::UserID>`](#_2048904281200) | ExcludedAuthorUserIds |  |
-| [`std::vector<std::string>`](#_2048897740816) | SearchKeywords |  |
-| [`Modio::Optional<std::chrono::system_clock::time_point>`](#_2048878591488) | DateRangeBegin |  |
-| [`Modio::Optional<std::chrono::system_clock::time_point>`](#_2048878591488) | DateRangeEnd |  |
-| [`std::vector<std::string>`](#_2048897740816) | Tags |  |
-| [`std::vector<std::string>`](#_2048897740816) | ExcludedTags |  |
-| [`std::vector<Modio::ModID>`](#_2048894112496) | IncludedIDs |  |
-| [`std::vector<Modio::ModID>`](#_2048894112496) | ExcludedIDs |  |
-| [`Modio::Optional<Modio::FilterParams::RevenueFilterType>`](#_2048904554048) | Revenue |  |
-| [`Modio::Optional<Modio::MaturityOption>`](#_2048901095536) | Maturity |  |
-| [`Modio::Optional<std::string>`](#_2048893356192) | MetadataBlobSearchString |  |
-| [`Modio::Optional<Modio::FilterParams::Timespan>`](#_2048904787472) | SpecifiedTimespan |  |
-| [`_Bool`](#_2048845730320) | IsPaged |  |
-| [`std::size_t`](#_2048845730672) | Index |  |
-| [`std::size_t`](#_2048845730672) | Count |  |
-| [`Modio::LogicalOperator`](#_2048893872272) | TagMatchOperator |  |
+| [`SortFieldType`](#_2729816284288) | SortField |  |
+| [`SortDirection`](#_2729816284832) | Direction |  |
+| [`std::vector<Modio::UserID>`](#_2729816293456) | IncludedAuthorUserIds |  |
+| [`std::vector<Modio::UserID>`](#_2729816293456) | ExcludedAuthorUserIds |  |
+| [`std::vector<std::string>`](#_2729810063328) | SearchKeywords |  |
+| [`Modio::Optional<std::chrono::system_clock::time_point>`](#_2729790791360) | DateRangeBegin |  |
+| [`Modio::Optional<std::chrono::system_clock::time_point>`](#_2729790791360) | DateRangeEnd |  |
+| [`std::vector<std::string>`](#_2729810063328) | Tags |  |
+| [`std::vector<std::string>`](#_2729810063328) | ExcludedTags |  |
+| [`std::vector<Modio::ModID>`](#_2729806357392) | IncludedIDs |  |
+| [`std::vector<Modio::ModID>`](#_2729806357392) | ExcludedIDs |  |
+| [`Modio::Optional<Modio::FilterParams::RevenueFilterType>`](#_2729816680960) | Revenue |  |
+| [`Modio::Optional<Modio::MaturityOption>`](#_2729813387440) | Maturity |  |
+| [`Modio::Optional<std::string>`](#_2729805584768) | MetadataBlobSearchString |  |
+| [`Modio::Optional<Modio::FilterParams::Timespan>`](#_2729817183008) | SpecifiedTimespan |  |
+| [`_Bool`](#_2729762308688) | IsPaged |  |
+| [`std::size_t`](#_2729762309040) | Index |  |
+| [`std::size_t`](#_2729762309040) | Count |  |
+| [`Modio::LogicalOperator`](#_2729806100784) | TagMatchOperator |  |
 </RefTable>
 
 
@@ -5164,18 +5248,18 @@ Modio::ErrorCode The last error that occurred for this mod
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::ModID`](#_2048893048768) | ID | The ID of the mod |
-| [`std::atomic<Modio::ModState>`](#_2048905069104) | CurrentState | The status of the mod, is it pending installation, is it installed but needing an update, etc |
-| [`Modio::Optional<Modio::ModState>`](#_2048905325232) | RollbackState |  |
-| [`Modio::ModInfo`](#_2048899046032) | ModProfile | Mod descriptor from the REST API |
-| [`std::atomic<uint8_t>`](#_2048892142848) | LocalUserSubscriptionCount | Reference counting to allow automatic uninstallation of unused local mods |
-| [`std::set<Modio::UserID>`](#_2048905818976) | LocalUserSubscriptions |  |
-| [`std::string`](#_2048880497008) | PathOnDisk |  |
-| [`Modio::FileSize`](#_2048893083312) | SizeOnDisk |  |
-| [`std::atomic<_Bool>`](#_2048892141184) | ShouldNotRetry | flag if this mod should not be processed because it encountered an unrecoverable error during installation/update. This should not be saved to disk as we will more than likely want to retry next session |
-| [`Modio::ErrorCode`](#_2048892953968) | NeverRetryReason |  |
-| [`Modio::ErrorCode`](#_2048892953968) | LastErrorCode |  |
-| [`std::uint8_t`](#_2048845730544) | RetriesRemainingThisSession |  |
+| [`Modio::ModID`](#_2729805315840) | ID | The ID of the mod |
+| [`std::atomic<Modio::ModState>`](#_2729817464592) | CurrentState | The status of the mod, is it pending installation, is it installed but needing an update, etc |
+| [`Modio::Optional<Modio::ModState>`](#_2729817622352) | RollbackState |  |
+| [`Modio::ModInfo`](#_2729811303296) | ModProfile | Mod descriptor from the REST API |
+| [`std::atomic<uint8_t>`](#_2729804389376) | LocalUserSubscriptionCount | Reference counting to allow automatic uninstallation of unused local mods |
+| [`std::set<Modio::UserID>`](#_2729817987664) | LocalUserSubscriptions |  |
+| [`std::string`](#_2729792686000) | PathOnDisk |  |
+| [`Modio::FileSize`](#_2729805350384) | SizeOnDisk |  |
+| [`std::atomic<_Bool>`](#_2729804387712) | ShouldNotRetry | flag if this mod should not be processed because it encountered an unrecoverable error during installation/update. This should not be saved to disk as we will more than likely want to retry next session |
+| [`Modio::ErrorCode`](#_2729805188256) | NeverRetryReason |  |
+| [`Modio::ErrorCode`](#_2729805188256) | LastErrorCode |  |
+| [`std::uint8_t`](#_2729762308912) | RetriesRemainingThisSession |  |
 </RefTable>
 
 
@@ -5190,7 +5274,7 @@ Class representing the progress of a mod installation or update
 #### Enums
 
 
-##### EModProgressState {#_2048906270784} 
+##### EModProgressState {#_2729818439760} 
 
 Enum representing which state the currently processing mod is in
 
@@ -5294,7 +5378,7 @@ Modio::FileSize for total progress in bytes
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::ModID`](#_2048893048768) | ID | The mod ID of the mod being processed |
+| [`Modio::ModID`](#_2729805315840) | ID | The mod ID of the mod being processed |
 </RefTable>
 
 
@@ -5550,7 +5634,7 @@ Vector with ModCollectionEntry
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::map<Modio::ModID, std::shared_ptr<Modio::ModCollectionEntry> >`](#_2048906804160) | ModEntries |  |
+| [`std::map<Modio::ModID, std::shared_ptr<Modio::ModCollectionEntry> >`](#_2729819038976) | ModEntries |  |
 </RefTable>
 
 
@@ -5617,7 +5701,7 @@ All entries in the log at the time ClearLog was called
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::vector<Modio::ModManagementEvent>`](#_2048907294208) | InternalData |  |
+| [`std::vector<Modio::ModManagementEvent>`](#_2729819528800) | InternalData |  |
 </RefTable>
 
 
@@ -5723,11 +5807,11 @@ Get the ResultCount
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::int32_t`](#_2048845730448) | PageIndex |  |
-| [`std::int32_t`](#_2048845730448) | PageSize |  |
-| [`std::int32_t`](#_2048845730448) | PageCount |  |
-| [`std::int32_t`](#_2048845730448) | TotalResultCount |  |
-| [`std::int32_t`](#_2048845730448) | ResultCount |  |
+| [`std::int32_t`](#_2729762308816) | PageIndex |  |
+| [`std::int32_t`](#_2729762308816) | PageSize |  |
+| [`std::int32_t`](#_2729762308816) | PageCount |  |
+| [`std::int32_t`](#_2729762308816) | TotalResultCount |  |
+| [`std::int32_t`](#_2729762308816) | ResultCount |  |
 </RefTable>
 
 
@@ -5783,8 +5867,8 @@ Insert a unique ModDependency to the end of this list
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::uint64_t`](#_2048845730672) | TotalFilesize | Total size of all the dependency files in bytes. |
-| [`std::uint64_t`](#_2048845730672) | TotalFilesizeUncompressed | Total Size of the uncompressed dependency files in bytes. |
+| [`std::uint64_t`](#_2729762309040) | TotalFilesize | Total size of all the dependency files in bytes. |
+| [`std::uint64_t`](#_2729762309040) | TotalFilesizeUncompressed | Total Size of the uncompressed dependency files in bytes. |
 </RefTable>
 
 
@@ -5922,12 +6006,12 @@ Creates a content report for a game.
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::Optional<std::string>`](#_2048893356192) | ReporterName |  |
-| [`Modio::Optional<std::string>`](#_2048893356192) | ReporterContact |  |
-| [`std::string`](#_2048880497008) | ReportDescription |  |
-| [`Modio::ReportParams::ResourceType`](#_2048910155872) | ReportedResourceType |  |
-| [`std::int64_t`](#_2048845730512) | ResourceID | Type-erased storage for the underlying resource ID. NB if REST API changes ID types this will need to be altered to match |
-| [`Modio::ReportType`](#_2048910143616) | Type |  |
+| [`Modio::Optional<std::string>`](#_2729805584768) | ReporterName |  |
+| [`Modio::Optional<std::string>`](#_2729805584768) | ReporterContact |  |
+| [`std::string`](#_2729792686000) | ReportDescription |  |
+| [`Modio::ReportParams::ResourceType`](#_2729822342896) | ReportedResourceType |  |
+| [`std::int64_t`](#_2729762308880) | ResourceID | Type-erased storage for the underlying resource ID. NB if REST API changes ID types this will need to be altered to match |
+| [`Modio::ReportType`](#_2729822330640) | Type |  |
 </RefTable>
 
 
@@ -6004,7 +6088,7 @@ Optional list with the elements that need a retry, otherwise an empty object.
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::Optional<Modio::EntitlementWalletBalance>`](#_2048910535376) | WalletBalance | Updated wallet balance from syncing entitlements |
+| [`Modio::Optional<Modio::EntitlementWalletBalance>`](#_2729822722336) | WalletBalance | Updated wallet balance from syncing entitlements |
 </RefTable>
 
 
@@ -6108,6 +6192,54 @@ void Append(const Modio::GameInfo &GameInfoData)
 ```
 
 Insert a GameInfo to the end of this list
+
+
+
+
+
+
+
+
+
+### GuideInfoList {#GuideInfoList} 
+
+
+
+Class representing a list of games that may be a page from a larger set of results
+
+
+
+#### Functions
+
+
+##### Append
+
+
+
+
+
+```cpp
+void Append(const Modio::GuideInfoList &Other)
+```
+
+Insert GuideInfoList to the end of this list
+
+
+
+
+
+
+##### Append
+
+
+
+
+
+```cpp
+void Append(const Modio::GuideInfo &GuideInfoData)
+```
+
+Insert a GuideInfo to the end of this list
 
 
 
@@ -6351,7 +6483,7 @@ explicit constructor from a value of the underlying integer type
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`UnderlyingIntegerType`](#_2048850389184) | Value |  |
+| [`UnderlyingIntegerType`](#_2729762565360) | Value |  |
 </RefTable>
 
 
@@ -6396,7 +6528,7 @@ Explicit constructor
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | InternalCode |  |
+| [`std::string`](#_2729792686000) | InternalCode |  |
 </RefTable>
 
 
@@ -6442,8 +6574,8 @@ Explicit constructor
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | InternalAddress |  |
-| [`_Bool`](#_2048845730320) | bURLEncodeEmail |  |
+| [`std::string`](#_2729792686000) | InternalAddress |  |
+| [`_Bool`](#_2729762308688) | bURLEncodeEmail |  |
 </RefTable>
 
 
@@ -6488,7 +6620,7 @@ Explicit constructor
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | InternalApiKey |  |
+| [`std::string`](#_2729792686000) | InternalApiKey |  |
 </RefTable>
 
 
@@ -6597,6 +6729,20 @@ Strong type for a game ID
 
 
 
+### GuideID {#GuideID} 
+
+
+
+Strong type for a guide ID
+
+
+
+#### Functions
+
+
+
+
+
 ###  {#} 
 
 
@@ -6623,8 +6769,8 @@ Strong type representing a Guid as 16byte binary value
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::uint8_t[16]`](#_2048855889712) | Raw8 |  |
-| [`std::uint64_t[2]`](#_2048855911952) | Raw64 |  |
+| [`std::uint8_t[16]`](#_2729768076336) | Raw8 |  |
+| [`std::uint64_t[2]`](#_2729768089856) | Raw64 |  |
 </RefTable>
 
 
@@ -6710,7 +6856,7 @@ Explicit constructor
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | InternalGuid |  |
+| [`std::string`](#_2729792686000) | InternalGuid |  |
 </RefTable>
 
 
@@ -6741,12 +6887,12 @@ Simple struct to encapsulate data passed to external authentication systems
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | AuthToken | AuthToken String received by an authentication provider, that later is used to verify a user on the mod.io API |
-| [`Modio::Optional<std::string>`](#_2048893356192) | UserEmail | UserEmail Optional string that associates an email with a user |
-| [`_Bool`](#_2048845730320) | bUserHasAcceptedTerms | bUserHasAcceptedTerms Boolean value that signals when a user has accepted the mod.io Terms of Service. True when they are accepted, false otherwise. |
-| [`_Bool`](#_2048845730320) | bURLEncodeAuthToken | bURLEncodeAuthToken Boolean value to let the SDK know if the AuthToken requires URL encoding before sending the string to the mod.io API. By default, it would not perform URL encoding. |
-| [`std::map<std::string, std::string>`](#_2048893594992) | ExtendedParameters | ExtendedParameters A map to store extended parameters required by some providers. |
-| [`_Bool`](#_2048845730320) | bURLEncodeEmail | bURLEncodeEmail Boolean value to let the SDK know if the optional UserEmail requires URL encoding before sending the string to the mod.io API. By default, it will perform URL encoding. |
+| [`std::string`](#_2729792686000) | AuthToken | AuthToken String received by an authentication provider, that later is used to verify a user on the mod.io API |
+| [`Modio::Optional<std::string>`](#_2729805584768) | UserEmail | UserEmail Optional string that associates an email with a user |
+| [`_Bool`](#_2729762308688) | bUserHasAcceptedTerms | bUserHasAcceptedTerms Boolean value that signals when a user has accepted the mod.io Terms of Service. True when they are accepted, false otherwise. |
+| [`_Bool`](#_2729762308688) | bURLEncodeAuthToken | bURLEncodeAuthToken Boolean value to let the SDK know if the AuthToken requires URL encoding before sending the string to the mod.io API. By default, it would not perform URL encoding. |
+| [`std::map<std::string, std::string>`](#_2729805823520) | ExtendedParameters | ExtendedParameters A map to store extended parameters required by some providers. |
+| [`_Bool`](#_2729762308688) | bURLEncodeEmail | bURLEncodeEmail Boolean value to let the SDK know if the optional UserEmail requires URL encoding before sending the string to the mod.io API. By default, it will perform URL encoding. |
 </RefTable>
 
 
@@ -6765,8 +6911,8 @@ Simple struct representing a validation error from the REST API
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | Field | String description of the field failing validation |
-| [`std::string`](#_2048880497008) | Error | String containing the reason for the validation failure |
+| [`std::string`](#_2729792686000) | Field | String description of the field failing validation |
+| [`std::string`](#_2729792686000) | Error | String containing the reason for the validation failure |
 </RefTable>
 
 
@@ -6785,7 +6931,7 @@ Simple struct to encapsulate portal-specific data required when consuming entitl
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::map<std::string, std::string>`](#_2048893594992) | ExtendedParameters | ExtendedParameters A map to store extended parameters required by some portals. |
+| [`std::map<std::string, std::string>`](#_2729805823520) | ExtendedParameters | ExtendedParameters A map to store extended parameters required by some portals. |
 </RefTable>
 
 
@@ -6804,8 +6950,8 @@ Simple struct to store metric session specific parameters for use in [`Modio::Me
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::Optional<Modio::Guid>`](#_2048893878016) | SessionId | Set a custom Session Id to be used in the metrics service for your session |
-| [`std::vector<Modio::ModID>`](#_2048894112496) | ModIds | Includes mods which will be tracked as part of the metrics service |
+| [`Modio::Optional<Modio::Guid>`](#_2729806106528) | SessionId | Set a custom Session Id to be used in the metrics service for your session |
+| [`std::vector<Modio::ModID>`](#_2729806357392) | ModIds | Includes mods which will be tracked as part of the metrics service |
 </RefTable>
 
 
@@ -6887,6 +7033,51 @@ Get the storage quota for a given `Modio::StorageLocation` if one has been set.
 
 
 
+### CookUuid {#CookUuid} 
+
+
+
+Strong type representing an Uuid for a cook job
+
+
+
+#### Functions
+
+
+##### CookUuid
+
+
+
+
+
+```cpp
+explicit CookUuid(const std::string &Uuid)
+```
+
+Explicit constructor
+
+
+###### Parameters
+
+<RefTable colWidths={['30%', '30%', '40%']} stripes="odd">
+| | |
+|-|-|
+|Uuid|The Uuid for the cook job| 
+</RefTable>
+
+
+
+
+#### Variables
+
+<RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
+| | | |
+|-|-|-|
+| [`std::string`](#_2729792686000) | InternalUuid |  |
+</RefTable>
+
+
+
 ### FileMetadata {#FileMetadata} 
 
 
@@ -6897,7 +7088,7 @@ Metadata for a release archive for a mod
 #### Enums
 
 
-##### VirusScanStatus {#_2048895322272} 
+##### VirusScanStatus {#_2729807647424} 
 
 Enum related to the Virus scan status of a file
 
@@ -6917,7 +7108,7 @@ Enum related to the Virus scan status of a file
 
 
 
-##### VirusStatus {#_2048895323152} 
+##### VirusStatus {#_2729807648304} 
 
 Enum related to the Virus status of a file
 
@@ -6940,19 +7131,19 @@ Enum related to the Virus status of a file
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::FileMetadataID`](#_2048893064896) | MetadataId | Unique modfile id. |
-| [`Modio::ModID`](#_2048893048768) | ModId | Unique mod id. |
-| [`std::int64_t`](#_2048845730512) | DateAdded | Unix timestamp of date file was added. |
-| [`Modio::FileMetadata::VirusScanStatus`](#_2048895322272) | CurrentVirusScanStatus | Current virus scan status of the file. For newly added files that have yet to be scanned this field will change frequently until a scan is complete |
-| [`Modio::FileMetadata::VirusStatus`](#_2048895323152) | CurrentVirusStatus | Was a virus detected? |
-| [`std::uint64_t`](#_2048845730672) | Filesize | Size of the file in bytes. |
-| [`std::uint64_t`](#_2048845730672) | FilesizeUncompressed | Size of the uncompressed file in bytes. |
-| [`std::string`](#_2048880497008) | Filename | Filename including extension. |
-| [`std::string`](#_2048880497008) | Version | Release version this file represents. |
-| [`std::string`](#_2048880497008) | Changelog | Changelog for the file. |
-| [`std::string`](#_2048880497008) | MetadataBlob | Metadata stored by the game developer for this file. |
-| [`std::string`](#_2048880497008) | DownloadBinaryURL | Modfile download URL |
-| [`std::int64_t`](#_2048845730512) | DownloadExpiryDate | Modfile download expiry date |
+| [`Modio::FileMetadataID`](#_2729805331968) | MetadataId | Unique modfile id. |
+| [`Modio::ModID`](#_2729805315840) | ModId | Unique mod id. |
+| [`std::int64_t`](#_2729762308880) | DateAdded | Unix timestamp of date file was added. |
+| [`Modio::FileMetadata::VirusScanStatus`](#_2729807647424) | CurrentVirusScanStatus | Current virus scan status of the file. For newly added files that have yet to be scanned this field will change frequently until a scan is complete |
+| [`Modio::FileMetadata::VirusStatus`](#_2729807648304) | CurrentVirusStatus | Was a virus detected? |
+| [`std::uint64_t`](#_2729762309040) | Filesize | Size of the file in bytes. |
+| [`std::uint64_t`](#_2729762309040) | FilesizeUncompressed | Size of the uncompressed file in bytes. |
+| [`std::string`](#_2729792686000) | Filename | Filename including extension. |
+| [`std::string`](#_2729792686000) | Version | Release version this file represents. |
+| [`std::string`](#_2729792686000) | Changelog | Changelog for the file. |
+| [`std::string`](#_2729792686000) | MetadataBlob | Metadata stored by the game developer for this file. |
+| [`std::string`](#_2729792686000) | DownloadBinaryURL | Modfile download URL |
+| [`std::int64_t`](#_2729762308880) | DownloadExpiryDate | Modfile download expiry date |
 </RefTable>
 
 
@@ -6985,9 +7176,9 @@ Represents a SKU for monetization
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::uint8_t`](#_2048845730544) | Id | Unique identifier for the SKU |
-| [`std::string`](#_2048880497008) | Sku | Name of the actual SKU pack |
-| [`std::string`](#_2048880497008) | Portal | Portal that this SKU is associated with |
+| [`std::uint8_t`](#_2729762308912) | Id | Unique identifier for the SKU |
+| [`std::string`](#_2729792686000) | Sku | Name of the actual SKU pack |
+| [`std::string`](#_2729792686000) | Portal | Portal that this SKU is associated with |
 </RefTable>
 
 
@@ -7006,16 +7197,16 @@ Contains download stats and ratings for a mod
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::int64_t`](#_2048845730512) | PopularityRankPosition | Current rank of the mod. |
-| [`std::int64_t`](#_2048845730512) | PopularityRankTotalMods | Number of ranking spots the current rank is measured against. |
-| [`std::int64_t`](#_2048845730512) | DownloadsTotal | Number of total mod downloads. |
-| [`std::int64_t`](#_2048845730512) | SubscribersTotal | Number of total users who have subscribed to the mod. |
-| [`std::int64_t`](#_2048845730512) | RatingTotal | Number of times this mod has been rated. |
-| [`std::int64_t`](#_2048845730512) | RatingPositive | Number of positive ratings. |
-| [`std::int64_t`](#_2048845730512) | RatingNegative | Number of negative ratings. |
-| [`std::int64_t`](#_2048845730512) | RatingPercentagePositive | Number of positive ratings, divided by the total ratings to determine it’s percentage score. |
-| [`double`](#_2048845730736) | RatingWeightedAggregate | Overall rating of this item calculated using the [Wilson score confidence interval](https://www.evanmiller.org/how-not-to-sort-by-average-Ratinghtml). This column is good to sort on, as it will order items based on number of ratings and will place items with many positive ratings above those with a higher score but fewer ratings. |
-| [`std::string`](#_2048880497008) | RatingDisplayText | Textual representation of the rating in format: Overwhelmingly Positive -> Very Positive -> Positive -> Mostly Positive -> Mixed -> Negative -> Mostly Negative -> Very Negative -> Overwhelmingly Negative -> Unrated |
+| [`std::int64_t`](#_2729762308880) | PopularityRankPosition | Current rank of the mod. |
+| [`std::int64_t`](#_2729762308880) | PopularityRankTotalMods | Number of ranking spots the current rank is measured against. |
+| [`std::int64_t`](#_2729762308880) | DownloadsTotal | Number of total mod downloads. |
+| [`std::int64_t`](#_2729762308880) | SubscribersTotal | Number of total users who have subscribed to the mod. |
+| [`std::int64_t`](#_2729762308880) | RatingTotal | Number of times this mod has been rated. |
+| [`std::int64_t`](#_2729762308880) | RatingPositive | Number of positive ratings. |
+| [`std::int64_t`](#_2729762308880) | RatingNegative | Number of negative ratings. |
+| [`std::int64_t`](#_2729762308880) | RatingPercentagePositive | Number of positive ratings, divided by the total ratings to determine it’s percentage score. |
+| [`double`](#_2729762309104) | RatingWeightedAggregate | Overall rating of this item calculated using the [Wilson score confidence interval](https://www.evanmiller.org/how-not-to-sort-by-average-Ratinghtml). This column is good to sort on, as it will order items based on number of ratings and will place items with many positive ratings above those with a higher score but fewer ratings. |
+| [`std::string`](#_2729792686000) | RatingDisplayText | Textual representation of the rating in format: Overwhelmingly Positive -> Very Positive -> Positive -> Mostly Positive -> Mixed -> Negative -> Mostly Negative -> Very Negative -> Overwhelmingly Negative -> Unrated |
 </RefTable>
 
 
@@ -7048,14 +7239,14 @@ Object representing a mod.io user profile
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::UserID`](#_2048893037744) | UserId | Unique id for the user |
-| [`std::string`](#_2048880497008) | Username | Username of the user |
-| [`Modio::Optional<Modio::OAuthToken>`](#_2048896895728) | AuthToken | Authentification token of the user |
-| [`_Bool`](#_2048845730320) | Verified | If the user has connected an email address to their account |
-| [`std::int64_t`](#_2048845730512) | DateOnline | Unix timestamp the user was last online |
-| [`std::string`](#_2048880497008) | ProfileUrl | URL of the user's mod.io profile |
-| [`Modio::Avatar`](#_2048896876288) | Avatar | Cached information about the user's avatar |
-| [`std::string`](#_2048880497008) | DisplayNamePortal | The display name of the User for the given Portal that the mod search is coming from * ie if the Portal is PlayStation, then this is the owning user's PlayStation profile name if accounts are linked. |
+| [`Modio::UserID`](#_2729805304816) | UserId | Unique id for the user |
+| [`std::string`](#_2729792686000) | Username | Username of the user |
+| [`Modio::Optional<Modio::OAuthToken>`](#_2729809153680) | AuthToken | Authentification token of the user |
+| [`_Bool`](#_2729762308688) | Verified | If the user has connected an email address to their account |
+| [`std::int64_t`](#_2729762308880) | DateOnline | Unix timestamp the user was last online |
+| [`std::string`](#_2729792686000) | ProfileUrl | URL of the user's mod.io profile |
+| [`Modio::Avatar`](#_2729809134240) | Avatar | Cached information about the user's avatar |
+| [`std::string`](#_2729792686000) | DisplayNamePortal | The display name of the User for the given Portal that the mod search is coming from * ie if the Portal is PlayStation, then this is the owning user's PlayStation profile name if accounts are linked. |
 </RefTable>
 
 
@@ -7074,8 +7265,8 @@ Strong type for a ModTag
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | Tag |  |
-| [`std::string`](#_2048880497008) | TagLocalized |  |
+| [`std::string`](#_2729792686000) | Tag |  |
+| [`std::string`](#_2729792686000) | TagLocalized |  |
 </RefTable>
 
 
@@ -7094,8 +7285,8 @@ Key-Value pair that represents a mod metadata
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | Key |  |
-| [`std::string`](#_2048880497008) | Value |  |
+| [`std::string`](#_2729792686000) | Key |  |
+| [`std::string`](#_2729792686000) | Value |  |
 </RefTable>
 
 
@@ -7114,34 +7305,35 @@ Full mod profile including current release information, media links, and stats
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::ModID`](#_2048893048768) | ModId | Unique Mod ID |
-| [`std::string`](#_2048880497008) | ProfileName | Name of the mod |
-| [`std::string`](#_2048880497008) | ProfileSummary | Summary of the mod |
-| [`std::string`](#_2048880497008) | ProfileDescription | Detailed description in HTML format |
-| [`std::string`](#_2048880497008) | ProfileDescriptionPlaintext | Detailed description in plaintext |
-| [`std::string`](#_2048880497008) | ProfileURL | URL to the mod profile |
-| [`Modio::User`](#_2048897710256) | ProfileSubmittedBy | Information on the user who submitted the mod |
-| [`std::int64_t`](#_2048845730512) | ProfileDateAdded | Unix timestamp of the date the mod was registered |
-| [`std::int64_t`](#_2048845730512) | ProfileDateUpdated | Unix timestamp of the date the mod was updated |
-| [`std::int64_t`](#_2048845730512) | ProfileDateLive | Unix timestamp of the date the mod was marked live |
-| [`Modio::ProfileMaturity`](#_2048895649120) | ProfileMaturityOption | Object representing a mod.io user profile	* Maturity options flagged by the mod developer, this is only relevant if the parent game allows mods to	* be labeled as mature. The value of this field will default to None unless the parent game allows * to flag mature content. |
-| [`Modio::ModCommunityOptionsFlags`](#_2048895554768) | CommunityOptions | Community options for the mod |
-| [`std::string`](#_2048880497008) | MetadataBlob | Metadata stored by the game developer. |
-| [`Modio::Optional<Modio::FileMetadata>`](#_2048898415584) | FileInfo | Information about the mod's most recent public release |
-| [`std::vector<Modio::Metadata>`](#_2048898651040) | MetadataKvp | Arbitrary key-value metadata set for this mod |
-| [`std::vector<Modio::ModTag>`](#_2048898782016) | Tags | Tags this mod has set |
-| [`std::size_t`](#_2048845730672) | NumGalleryImages | Number of images in the mod's media gallery |
-| [`Modio::GalleryList`](#_2048898099344) | GalleryImages | List of images in the mod's media gallery |
-| [`Modio::YoutubeURLList`](#_2048897939120) | YoutubeURLs | List of youtube links provided by the creator of the mod |
-| [`Modio::SketchfabURLList`](#_2048897940528) | SketchfabURLs | List of sketchfab links provided by the creator of the mod |
-| [`Modio::ModStats`](#_2048895586624) | Stats | Stats and rating information for the mod |
-| [`Modio::Logo`](#_2048898107392) | ModLogo | Media data related to the mod logo |
-| [`std::string`](#_2048880497008) | Version | The current ModInfo version. This property is updated when changes to the class happen. This is NOT the version of the mod itself. Mod versioning is tied to FileInfo, not ModInfo. |
-| [`Modio::ModServerSideStatus`](#_2048898411712) | ModStatus | The current ModStatus on the server: Accepted, NotAccepted, or Deleted. |
-| [`Modio::ObjectVisibility`](#_2048893871584) | Visibility | The visibility status of the mod, default to Public |
-| [`std::uint64_t`](#_2048845730672) | Price | Price of this mod |
-| [`std::vector<Modio::ModMonetizationSKU>`](#_2048898915664) | SKUMappings | SKU Mappings for this mod for monetization purposes |
-| [`_Bool`](#_2048845730320) | Dependencies | If this mod has any direct dependencies |
+| [`Modio::ModID`](#_2729805315840) | ModId | Unique Mod ID |
+| [`std::string`](#_2729792686000) | ProfileName | Name of the mod |
+| [`std::string`](#_2729792686000) | ProfileSummary | Summary of the mod |
+| [`std::string`](#_2729792686000) | ProfileDescription | Detailed description in HTML format |
+| [`std::string`](#_2729792686000) | ProfileDescriptionPlaintext | Detailed description in plaintext |
+| [`std::string`](#_2729792686000) | ProfileURL | URL to the mod profile |
+| [`std::string`](#_2729792686000) | HomepageURL | URL to the mod's official homepage, or empty if it has none |
+| [`Modio::User`](#_2729810032768) | ProfileSubmittedBy | Information on the user who submitted the mod |
+| [`std::int64_t`](#_2729762308880) | ProfileDateAdded | Unix timestamp of the date the mod was registered |
+| [`std::int64_t`](#_2729762308880) | ProfileDateUpdated | Unix timestamp of the date the mod was updated |
+| [`std::int64_t`](#_2729762308880) | ProfileDateLive | Unix timestamp of the date the mod was marked live |
+| [`Modio::ProfileMaturity`](#_2729807972656) | ProfileMaturityOption | Object representing a mod.io user profile	* Maturity options flagged by the mod developer, this is only relevant if the parent game allows mods to	* be labeled as mature. The value of this field will default to None unless the parent game allows * to flag mature content. |
+| [`Modio::ModCommunityOptionsFlags`](#_2729807878368) | CommunityOptions | Community options for the mod |
+| [`std::string`](#_2729792686000) | MetadataBlob | Metadata stored by the game developer. |
+| [`Modio::Optional<Modio::FileMetadata>`](#_2729810672752) | FileInfo | Information about the mod's most recent public release |
+| [`std::vector<Modio::Metadata>`](#_2729810908304) | MetadataKvp | Arbitrary key-value metadata set for this mod |
+| [`std::vector<Modio::ModTag>`](#_2729811039296) | Tags | Tags this mod has set |
+| [`std::size_t`](#_2729762309040) | NumGalleryImages | Number of images in the mod's media gallery |
+| [`Modio::GalleryList`](#_2729810356288) | GalleryImages | List of images in the mod's media gallery |
+| [`Modio::YoutubeURLList`](#_2729810196032) | YoutubeURLs | List of youtube links provided by the creator of the mod |
+| [`Modio::SketchfabURLList`](#_2729810197440) | SketchfabURLs | List of sketchfab links provided by the creator of the mod |
+| [`Modio::ModStats`](#_2729807910224) | Stats | Stats and rating information for the mod |
+| [`Modio::Logo`](#_2729810634480) | ModLogo | Media data related to the mod logo |
+| [`std::string`](#_2729792686000) | Version | The current ModInfo version. This property is updated when changes to the class happen. This is NOT the version of the mod itself. Mod versioning is tied to FileInfo, not ModInfo. |
+| [`Modio::ModServerSideStatus`](#_2729810668688) | ModStatus | The current ModStatus on the server: Accepted, NotAccepted, or Deleted. |
+| [`Modio::ObjectVisibility`](#_2729806100096) | Visibility | The visibility status of the mod, default to Public |
+| [`std::uint64_t`](#_2729762309040) | Price | Price of this mod |
+| [`std::vector<Modio::ModMonetizationSKU>`](#_2729811172960) | SKUMappings | SKU Mappings for this mod for monetization purposes |
+| [`_Bool`](#_2729762308688) | Dependencies | If this mod has any direct dependencies |
 </RefTable>
 
 
@@ -7207,12 +7399,12 @@ Explicit and preferred constructor with the necessary variables to store
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::GameID`](#_2048893087568) | GameID | The mod.io-provided ID for the game. |
-| [`Modio::ApiKey`](#_2048893019568) | APIKey | The mod.io-provided API key for your application or game. |
-| [`Modio::UserHandleType`](#_2048880497008) | User | Unique identifier for the local session, which will optionally contain user data for an authenticated mod.io user (once authentication is completed). |
-| [`Modio::Portal`](#_2048892975456) | PortalInUse | The storefront or distribution method to use. The API uses this parameter to serve platform-compliant user names. Use `Modio::Portal::None` if your title does not require this. |
-| [`Modio::Environment`](#_2048892962096) | GameEnvironment | The mod.io environment you want to run the SDK on. |
-| [`std::map<std::string, std::string>`](#_2048893594992) | ExtendedParameters | Platform-specific extended initialization parameters. See Platform-specific Notes for more information regarding any special values your platform requires or supports. |
+| [`Modio::GameID`](#_2729805354640) | GameID | The mod.io-provided ID for the game. |
+| [`Modio::ApiKey`](#_2729805286640) | APIKey | The mod.io-provided API key for your application or game. |
+| [`Modio::UserHandleType`](#_2729792686000) | User | Unique identifier for the local session, which will optionally contain user data for an authenticated mod.io user (once authentication is completed). |
+| [`Modio::Portal`](#_2729805242528) | PortalInUse | The storefront or distribution method to use. The API uses this parameter to serve platform-compliant user names. Use `Modio::Portal::None` if your title does not require this. |
+| [`Modio::Environment`](#_2729805237472) | GameEnvironment | The mod.io environment you want to run the SDK on. |
+| [`std::map<std::string, std::string>`](#_2729805823520) | ExtendedParameters | Platform-specific extended initialization parameters. See Platform-specific Notes for more information regarding any special values your platform requires or supports. |
 </RefTable>
 
 
@@ -7227,7 +7419,7 @@ Simple struct representing the outcome of a mod management operation
 #### Enums
 
 
-##### EventType {#_2048906796320} 
+##### EventType {#_2729819031040} 
 
 What type of event occurred
 
@@ -7257,9 +7449,9 @@ What type of event occurred
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::ModID`](#_2048893048768) | ID | ID for the mod that the event occurred on |
-| [`Modio::ModManagementEvent::EventType`](#_2048906796320) | Event | What type of event occurred |
-| [`Modio::ErrorCode`](#_2048892953968) | Status | Empty if operation completed successfully, truthy/contains error code if operation failed |
+| [`Modio::ModID`](#_2729805315840) | ID | ID for the mod that the event occurred on |
+| [`Modio::ModManagementEvent::EventType`](#_2729819031040) | Event | What type of event occurred |
+| [`Modio::ErrorCode`](#_2729805188256) | Status | Empty if operation completed successfully, truthy/contains error code if operation failed |
 </RefTable>
 
 
@@ -7278,15 +7470,15 @@ Simple struct containing simplified information about a mod which is a dependenc
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::ModID`](#_2048893048768) | ModID | Unique mod id. |
-| [`std::string`](#_2048880497008) | ModName | Name of the mod |
-| [`std::int64_t`](#_2048845730512) | DateAdded | Unix timestamp of the date the mod was registered |
-| [`std::int64_t`](#_2048845730512) | DateUpdated | Unix timestamp of the date the mod was updated |
-| [`std::uint8_t`](#_2048845730544) | DependencyDepth | The level at which this dependency sits. When greater than zero (0), it means that this dependency relies on additional dependencies. |
-| [`Modio::Logo`](#_2048898107392) | Logo | Media data related to the mod logo |
-| [`Modio::Optional<Modio::FileMetadata>`](#_2048898415584) | FileInfo | Information about the mod's most recent public release |
-| [`Modio::ModServerSideStatus`](#_2048898411712) | Status | The current ModStatus on the server: Accepted, NotAccepted, or Deleted. |
-| [`Modio::ObjectVisibility`](#_2048893871584) | Visibility | The visibility status of the mod, default to Public |
+| [`Modio::ModID`](#_2729805315840) | ModID | Unique mod id. |
+| [`std::string`](#_2729792686000) | ModName | Name of the mod |
+| [`std::int64_t`](#_2729762308880) | DateAdded | Unix timestamp of the date the mod was registered |
+| [`std::int64_t`](#_2729762308880) | DateUpdated | Unix timestamp of the date the mod was updated |
+| [`std::uint8_t`](#_2729762308912) | DependencyDepth | The level at which this dependency sits. When greater than zero (0), it means that this dependency relies on additional dependencies. |
+| [`Modio::Logo`](#_2729810634480) | Logo | Media data related to the mod logo |
+| [`Modio::Optional<Modio::FileMetadata>`](#_2729810672752) | FileInfo | Information about the mod's most recent public release |
+| [`Modio::ModServerSideStatus`](#_2729810668688) | Status | The current ModStatus on the server: Accepted, NotAccepted, or Deleted. |
+| [`Modio::ObjectVisibility`](#_2729806100096) | Visibility | The visibility status of the mod, default to Public |
 </RefTable>
 
 
@@ -7367,9 +7559,9 @@ Explicit and preferred constructor with the necessary variables to store
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | ModsDirectory | The directory this Server should store its modfiles in. |
-| [`std::string`](#_2048880497008) | Token | The S2S token for this Server. |
-| [`std::vector<Modio::ModID>`](#_2048894112496) | Mods | The base mods for this Server. |
+| [`std::string`](#_2729792686000) | ModsDirectory | The directory this Server should store its modfiles in. |
+| [`std::string`](#_2729792686000) | Token | The S2S token for this Server. |
+| [`std::vector<Modio::ModID>`](#_2729806357392) | Mods | The base mods for this Server. |
 </RefTable>
 
 
@@ -7389,7 +7581,7 @@ Further details about a Virtual Currency entitlement that was consumed
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::int32_t`](#_2048845730448) | TokensAllocated | Amount of tokens that were issued for this specific entitlement consumption |
+| [`std::int32_t`](#_2729762308816) | TokensAllocated | Amount of tokens that were issued for this specific entitlement consumption |
 </RefTable>
 
 
@@ -7431,12 +7623,12 @@ True when the entitlement needs to sync with the API. Otherwise false
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | TransactionId | ID of the transaction to redeem this entitlement |
-| [`Modio::EntitlementConsumptionState`](#_2048910382064) | TransactionState | State of the transaction |
-| [`std::string`](#_2048880497008) | SkuId | ID of the SKU that we attempted to consume |
-| [`_Bool`](#_2048845730320) | EntitlementConsumed | Whether this entitlement was consumed or not |
-| [`Modio::EntitlementType`](#_2048893877056) | EntitlementType | Type of Entitlement that was consumed |
-| [`Modio::EntitlementConsumptionVirtualCurrencyDetails`](#_2048910382736) | VirtualCurrencyDetails | Details about |
+| [`std::string`](#_2729792686000) | TransactionId | ID of the transaction to redeem this entitlement |
+| [`Modio::EntitlementConsumptionState`](#_2729822569072) | TransactionState | State of the transaction |
+| [`std::string`](#_2729792686000) | SkuId | ID of the SKU that we attempted to consume |
+| [`_Bool`](#_2729762308688) | EntitlementConsumed | Whether this entitlement was consumed or not |
+| [`Modio::EntitlementType`](#_2729806105568) | EntitlementType | Type of Entitlement that was consumed |
+| [`Modio::EntitlementConsumptionVirtualCurrencyDetails`](#_2729822569744) | VirtualCurrencyDetails | Details about |
 </RefTable>
 
 
@@ -7455,7 +7647,52 @@ Updated wallet balance from the sync entitlements call
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::uint64_t`](#_2048845730672) | Balance |  |
+| [`std::uint64_t`](#_2729762309040) | Balance |  |
+</RefTable>
+
+
+
+### CookLog {#CookLog} 
+
+
+
+Strong type representing a full verbose log for a cook job
+
+
+
+#### Functions
+
+
+##### CookLog
+
+
+
+
+
+```cpp
+explicit CookLog(const std::string &log)
+```
+
+Explicit constructor
+
+
+###### Parameters
+
+<RefTable colWidths={['30%', '30%', '40%']} stripes="odd">
+| | |
+|-|-|
+|log|The log for the cook job| 
+</RefTable>
+
+
+
+
+#### Variables
+
+<RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
+| | | |
+|-|-|-|
+| [`std::string`](#_2729792686000) | InternalLog |  |
 </RefTable>
 
 
@@ -7476,17 +7713,17 @@ Full mod file cook info including the platform it's cooked for, the current stat
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | CookUuid | The UUID of a cook. |
-| [`Modio::FileMetadataID`](#_2048893064896) | Modfile | Unique modfile id. |
-| [`std::vector<Modio::ModfilePlatform>`](#_2048879820688) | Platform | The platform being cooked for |
-| [`Modio::ModFileCookStatus`](#_2048910824272) | Status | The status of the cook. |
-| [`std::int64_t`](#_2048845730512) | DateAdded | Unix timestamp the cook was started. |
-| [`std::int64_t`](#_2048845730512) | DateUpdated | Unix timestamp the cook was last updated. |
-| [`Modio::ModFileCookMetadata`](#_2048910857920) | Metadata | The metadata of the cook. |
-| [`std::vector<Modio::ModFileCookLog>`](#_2048910864528) | Logs | The logs of the cook. |
-| [`std::string`](#_2048880497008) | Filename | Filename including extension. |
-| [`std::uint64_t`](#_2048845730672) | Filesize | Size of the file in bytes. |
-| [`std::string`](#_2048880497008) | Version | Release version this file represents. |
+| [`Modio::CookUuid`](#_2729807634240) | CookUuid | The UUID of a cook. |
+| [`Modio::FileMetadataID`](#_2729805331968) | Modfile | Unique modfile id. |
+| [`std::vector<Modio::ModfilePlatform>`](#_2729792033824) | Platform | The platform being cooked for |
+| [`Modio::ModFileCookStatus`](#_2729823031168) | Status | The status of the cook. |
+| [`std::int64_t`](#_2729762308880) | DateAdded | Unix timestamp the cook was started. |
+| [`std::int64_t`](#_2729762308880) | DateUpdated | Unix timestamp the cook was last updated. |
+| [`Modio::ModFileCookMetadata`](#_2729823064672) | Metadata | The metadata of the cook. |
+| [`std::vector<Modio::ModFileCookLog>`](#_2729823071360) | Logs | The logs of the cook. |
+| [`std::string`](#_2729792686000) | Filename | Filename including extension. |
+| [`std::uint64_t`](#_2729762309040) | Filesize | Size of the file in bytes. |
+| [`std::string`](#_2729792686000) | Version | Release version this file represents. |
 </RefTable>
 
 
@@ -7547,13 +7784,13 @@ Contains download stats for a game
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::GameID`](#_2048893087568) | GameID | Unique game id |
-| [`std::int64_t`](#_2048845730512) | ModCountTotal | Available mod count for the game |
-| [`std::int64_t`](#_2048845730512) | ModDownloadsToday | Mods downloaded today for the game |
-| [`std::int64_t`](#_2048845730512) | ModDownloadsTotal | Total Mods downloaded for the game |
-| [`std::int64_t`](#_2048845730512) | ModDownloadsDailyAverage | Average mods downloaded on a daily basis |
-| [`std::int64_t`](#_2048845730512) | ModSubscribersTotal | Number of total users who have subscribed to the mods for the game |
-| [`std::int64_t`](#_2048845730512) | DateExpires | Unix timestamp until this game's statistics are considered stale |
+| [`Modio::GameID`](#_2729805354640) | GameID | Unique game id |
+| [`std::int64_t`](#_2729762308880) | ModCountTotal | Available mod count for the game |
+| [`std::int64_t`](#_2729762308880) | ModDownloadsToday | Mods downloaded today for the game |
+| [`std::int64_t`](#_2729762308880) | ModDownloadsTotal | Total Mods downloaded for the game |
+| [`std::int64_t`](#_2729762308880) | ModDownloadsDailyAverage | Average mods downloaded on a daily basis |
+| [`std::int64_t`](#_2729762308880) | ModSubscribersTotal | Number of total users who have subscribed to the mods for the game |
+| [`std::int64_t`](#_2729762308880) | DateExpires | Unix timestamp until this game's statistics are considered stale |
 </RefTable>
 
 
@@ -7572,8 +7809,8 @@ Localization data for a tag value
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | Tag | The original raw unlocalized tag value used by the REST API |
-| [`std::map<std::string, std::string>`](#_2048893594992) | Translations | Culture code -> Localized tag value string mapping for all configured languages. |
+| [`std::string`](#_2729792686000) | Tag | The original raw unlocalized tag value used by the REST API |
+| [`std::map<std::string, std::string>`](#_2729805823520) | Translations | Culture code -> Localized tag value string mapping for all configured languages. |
 </RefTable>
 
 
@@ -7592,8 +7829,8 @@ Struct containing pre-localized display strings for a tag group
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | GroupName | Localized display string for this tag category's name |
-| [`std::vector<std::string>`](#_2048897740816) | Tags | Localized display strings for all valid values in this tag category |
+| [`std::string`](#_2729792686000) | GroupName | Localized display string for this tag category's name |
+| [`std::vector<std::string>`](#_2729810063328) | Tags | Localized display strings for all valid values in this tag category |
 </RefTable>
 
 
@@ -7615,14 +7852,14 @@ Metadata about a group of tags that can be used for filtering mods or collection
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | TagGroupName | Raw unlocalized tag group name |
-| [`std::vector<std::string>`](#_2048897740816) | TagGroupValues | Valid raw unlocalized tag values this group contains |
-| [`std::map<std::string, std::string>`](#_2048893594992) | TagGroupNameLocData | Culture code -> localized tag category name mapping for all configured languages |
-| [`std::vector<Modio::ModTagLocalizationData>`](#_2048911547040) | TagGroupValueLocData | Localization data for this tag category's values in all configured languages |
-| [`_Bool`](#_2048845730320) | bAllowMultipleSelection | True if multiple tags from the group can be used simultaneously |
-| [`_Bool`](#_2048845730320) | bHidden | True if only visible by admins |
-| [`_Bool`](#_2048845730320) | bLocked | True if only editable by admins |
-| [`std::string`](#_2048880497008) | Locale | the culture code for the mod.io locale at the time the mod.io API returned this data |
+| [`std::string`](#_2729792686000) | TagGroupName | Raw unlocalized tag group name |
+| [`std::vector<std::string>`](#_2729810063328) | TagGroupValues | Valid raw unlocalized tag values this group contains |
+| [`std::map<std::string, std::string>`](#_2729805823520) | TagGroupNameLocData | Culture code -> localized tag category name mapping for all configured languages |
+| [`std::vector<Modio::ModTagLocalizationData>`](#_2729823746640) | TagGroupValueLocData | Localization data for this tag category's values in all configured languages |
+| [`_Bool`](#_2729762308688) | bAllowMultipleSelection | True if multiple tags from the group can be used simultaneously |
+| [`_Bool`](#_2729762308688) | bHidden | True if only visible by admins |
+| [`_Bool`](#_2729762308688) | bLocked | True if only editable by admins |
+| [`std::string`](#_2729792686000) | Locale | the culture code for the mod.io locale at the time the mod.io API returned this data |
 </RefTable>
 
 
@@ -7637,7 +7874,7 @@ Contains placements info for mod views
 #### Enums
 
 
-##### PlacementType {#_2048912087568} 
+##### PlacementType {#_2729824291008} 
 
 Type of the placement
 
@@ -7652,7 +7889,7 @@ Type of the placement
 
 
 
-##### PlacementSize {#_2048912088480} 
+##### PlacementSize {#_2729824291920} 
 
 Size of the placement to display
 
@@ -7675,15 +7912,15 @@ Size of the placement to display
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::int64_t`](#_2048845730512) | ID | Unique placement id |
-| [`std::string`](#_2048880497008) | Name | Placement name |
-| [`std::string`](#_2048880497008) | NameLocalized | Map of placement name with localization tag |
-| [`Modio::FilterParams`](#_2048904274736) | Filters | Structured filters describing the mods this placement should display |
-| [`std::uint64_t`](#_2048845730672) | DisplayPosition | Placement's display position |
-| [`std::uint64_t`](#_2048845730672) | Total | Total number in the placement to show |
-| [`PlacementType`](#_2048912087568) | Type | Placement type |
-| [`PlacementSize`](#_2048912088480) | Size | Placement's display size |
-| [`_Bool`](#_2048845730320) | bEnabled | Placement's enabled status |
+| [`std::int64_t`](#_2729762308880) | ID | Unique placement id |
+| [`std::string`](#_2729792686000) | Name | Placement name |
+| [`std::string`](#_2729792686000) | NameLocalized | Map of placement name with localization tag |
+| [`Modio::FilterParams`](#_2729816286992) | Filters | Structured filters describing the mods this placement should display |
+| [`std::uint64_t`](#_2729762309040) | DisplayPosition | Placement's display position |
+| [`std::uint64_t`](#_2729762309040) | Total | Total number in the placement to show |
+| [`PlacementType`](#_2729824291008) | Type | Placement type |
+| [`PlacementSize`](#_2729824291920) | Size | Placement's display size |
+| [`_Bool`](#_2729762308688) | bEnabled | Placement's enabled status |
 </RefTable>
 
 
@@ -7702,9 +7939,9 @@ Details about a platform that this game supports
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::ModfilePlatform`](#_2048892980544) | Platform | Platform that the game supports |
-| [`_Bool`](#_2048845730320) | Locked | Whether or not this platform is Locked from having files submitted to it |
-| [`_Bool`](#_2048845730320) | Moderated | Whether or not files submitted for this platform are required to go through moderation |
+| [`Modio::ModfilePlatform`](#_2729805247616) | Platform | Platform that the game supports |
+| [`_Bool`](#_2729762308688) | Locked | Whether or not this platform is Locked from having files submitted to it |
+| [`_Bool`](#_2729762308688) | Moderated | Whether or not files submitted for this platform are required to go through moderation |
 </RefTable>
 
 
@@ -7723,8 +7960,8 @@ Contains media URLs to the preview header image for the game
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | Filename |  |
-| [`std::string`](#_2048880497008) | Original |  |
+| [`std::string`](#_2729792686000) | Filename |  |
+| [`std::string`](#_2729792686000) | Original |  |
 </RefTable>
 
 
@@ -7743,8 +7980,8 @@ Creator defined URLs to share
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | Label |  |
-| [`std::string`](#_2048880497008) | Url |  |
+| [`std::string`](#_2729792686000) | Label |  |
+| [`std::string`](#_2729792686000) | Url |  |
 </RefTable>
 
 
@@ -7763,12 +8000,12 @@ Theme color values for the game
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::string`](#_2048880497008) | Primary |  |
-| [`std::string`](#_2048880497008) | Dark |  |
-| [`std::string`](#_2048880497008) | Light |  |
-| [`std::string`](#_2048880497008) | Success |  |
-| [`std::string`](#_2048880497008) | Warning |  |
-| [`std::string`](#_2048880497008) | Danger |  |
+| [`std::string`](#_2729792686000) | Primary |  |
+| [`std::string`](#_2729792686000) | Dark |  |
+| [`std::string`](#_2729792686000) | Light |  |
+| [`std::string`](#_2729792686000) | Success |  |
+| [`std::string`](#_2729792686000) | Warning |  |
+| [`std::string`](#_2729792686000) | Danger |  |
 </RefTable>
 
 
@@ -7787,31 +8024,60 @@ Details about a game
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::GameID`](#_2048893087568) | GameID | Unique Game ID |
-| [`std::int64_t`](#_2048845730512) | DateAdded | Unix timestamp of date game was registered |
-| [`std::int64_t`](#_2048845730512) | DateUpdated | Unix timestamp of date game was updated |
-| [`std::int64_t`](#_2048845730512) | DateLive | Unix timestamp of date game was set live |
-| [`std::string`](#_2048880497008) | UgcName | Word used to describe user-generated content (mods, items, addons etc) |
-| [`Modio::Icon`](#_2048912002592) | Icon | Contains media URLs to the icon for the game |
-| [`Modio::Logo`](#_2048898107392) | Logo | Contains media URLs to the logo for the game |
-| [`Modio::HeaderImage`](#_2048912096240) | HeaderImage | Contains media URLs to the preview header image for the game |
-| [`std::string`](#_2048880497008) | Name | Name of the game |
-| [`std::string`](#_2048880497008) | Summary | Summary of the game's mod support |
-| [`std::string`](#_2048880497008) | Instructions | A guide about creating and uploading mods for this game to mod.io |
-| [`std::string`](#_2048880497008) | InstructionsUrl | Link to a mod.io guide, modding wiki, or a page where modders can learn how to make and submit mods to this game's profile |
-| [`std::string`](#_2048880497008) | ProfileUrl | URL to the game |
-| [`Modio::Theme`](#_2048912103440) | Theme | Theme color values for the game |
-| [`Modio::GameStats`](#_2048911534672) | Stats | Numerous aggregate stats for the game |
-| [`std::vector<Modio::OtherUrl>`](#_2048912112160) | OtherUrls | Creator defined URLs to share |
-| [`std::vector<Modio::GamePlatform>`](#_2048912243232) | PlatformSupport | Platforms supported by this title |
-| [`Modio::GameCommunityOptionsFlags`](#_2048911398992) | CommunityOptions | Community options for the game |
-| [`Modio::GameMonetization`](#_2048911508736) | GameMonetizationOptions | Monetization options for the game |
-| [`Modio::GameMaturityOptionsFlags`](#_2048911451712) | MaturityOptions | Maturity options for the game |
-| [`std::string`](#_2048880497008) | VirtualTokenName | Name of the Virtual Tokens for this game |
-| [`std::vector<Modio::TagInfo>`](#_2048911862272) | TagOptions | Tags for this game |
-| [`std::vector<Modio::TagInfo>`](#_2048911862272) | CollectionTagOptions | Tags available for collections belonging to this game |
-| [`Modio::GameCloudCookingStatus`](#_2048912107424) | CloudCookingStatus | Cloud Cooking status for this game |
-| [`std::vector<Modio::Placement>`](#_2048912914992) | Placements | Placements for this game |
+| [`Modio::GameID`](#_2729805354640) | GameID | Unique Game ID |
+| [`std::int64_t`](#_2729762308880) | DateAdded | Unix timestamp of date game was registered |
+| [`std::int64_t`](#_2729762308880) | DateUpdated | Unix timestamp of date game was updated |
+| [`std::int64_t`](#_2729762308880) | DateLive | Unix timestamp of date game was set live |
+| [`std::string`](#_2729792686000) | UgcName | Word used to describe user-generated content (mods, items, addons etc) |
+| [`Modio::Icon`](#_2729824202048) | Icon | Contains media URLs to the icon for the game |
+| [`Modio::Logo`](#_2729810634480) | Logo | Contains media URLs to the logo for the game |
+| [`Modio::HeaderImage`](#_2729824299680) | HeaderImage | Contains media URLs to the preview header image for the game |
+| [`std::string`](#_2729792686000) | Name | Name of the game |
+| [`std::string`](#_2729792686000) | Summary | Summary of the game's mod support |
+| [`std::string`](#_2729792686000) | Instructions | A guide about creating and uploading mods for this game to mod.io |
+| [`std::string`](#_2729792686000) | InstructionsUrl | Link to a mod.io guide, modding wiki, or a page where modders can learn how to make and submit mods to this game's profile |
+| [`std::string`](#_2729792686000) | ProfileUrl | URL to the game |
+| [`Modio::Theme`](#_2729824306880) | Theme | Theme color values for the game |
+| [`Modio::GameStats`](#_2729823734272) | Stats | Numerous aggregate stats for the game |
+| [`std::vector<Modio::OtherUrl>`](#_2729824315600) | OtherUrls | Creator defined URLs to share |
+| [`std::vector<Modio::GamePlatform>`](#_2729824716896) | PlatformSupport | Platforms supported by this title |
+| [`Modio::GameCommunityOptionsFlags`](#_2729823573904) | CommunityOptions | Community options for the game |
+| [`Modio::GameMonetization`](#_2729823683552) | GameMonetizationOptions | Monetization options for the game |
+| [`Modio::GameMaturityOptionsFlags`](#_2729823626528) | MaturityOptions | Maturity options for the game |
+| [`std::string`](#_2729792686000) | VirtualTokenName | Name of the Virtual Tokens for this game |
+| [`std::vector<Modio::TagInfo>`](#_2729824061872) | TagOptions | Tags for this game |
+| [`std::vector<Modio::TagInfo>`](#_2729824061872) | CollectionTagOptions | Tags available for collections belonging to this game |
+| [`Modio::GameCloudCookingStatus`](#_2729824310864) | CloudCookingStatus | Cloud Cooking status for this game |
+| [`std::vector<Modio::Placement>`](#_2729824850688) | Placements | Placements for this game |
+</RefTable>
+
+
+
+### GuideInfo {#GuideInfo} 
+
+
+
+Details about a guide
+
+
+
+
+#### Variables
+
+<RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
+| | | |
+|-|-|-|
+| [`Modio::GuideID`](#_2729805362704) | GuideID | Unique Guide ID |
+| [`Modio::GameID`](#_2729805354640) | GameID | ID of associated game |
+| [`std::int64_t`](#_2729762308880) | DateAdded | Unix timestamp of date guide was registered |
+| [`std::int64_t`](#_2729762308880) | DateUpdated | Unix timestamp of date guide was updated |
+| [`std::int64_t`](#_2729762308880) | DateLive | Unix timestamp of date guide was set live |
+| [`Modio::Logo`](#_2729810634480) | Logo | Contains media URLs to the logo for the guide |
+| [`Modio::User`](#_2729810032768) | GuideSubmittedBy | User profile of the guide's submitter |
+| [`std::string`](#_2729792686000) | URL | URL for the guide |
+| [`std::string`](#_2729792686000) | Name | Name of the guide |
+| [`std::string`](#_2729792686000) | Summary | Summary of the guide's content |
+| [`std::string`](#_2729792686000) | GuideDescription | Description of the guide. Includes HTML. |
 </RefTable>
 
 
@@ -7830,18 +8096,18 @@ Contains download stats and ratings for a mod collection
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`std::int64_t`](#_2048845730512) | DownloadsToday | Number of mod collection downloads today. |
-| [`std::int64_t`](#_2048845730512) | DownloadsTotal | Number of total mod collection downloads. |
-| [`std::int64_t`](#_2048845730512) | DownloadsUnique | Number of unique mod collection downloads. |
-| [`std::int64_t`](#_2048845730512) | RatingTotal30Days | Number of times this mod collection has been rated. |
-| [`std::int64_t`](#_2048845730512) | RatingPositive30Days | Number of positive ratings over 30 days. |
-| [`std::int64_t`](#_2048845730512) | RatingNegative30Days | Number of negative ratings over 30 days. |
-| [`std::int64_t`](#_2048845730512) | RatingTotal | Number of times this mod collection has been rated. |
-| [`std::int64_t`](#_2048845730512) | RatingPositive | Number of positive ratings. |
-| [`std::int64_t`](#_2048845730512) | RatingNegative | Number of negative ratings. |
-| [`std::int64_t`](#_2048845730512) | NumberOfComments | Number of comments. |
-| [`std::int64_t`](#_2048845730512) | NumberOfFollowers | Number of followers. |
-| [`std::int64_t`](#_2048845730512) | NumberOfMods | Number of mods in the collection. |
+| [`std::int64_t`](#_2729762308880) | DownloadsToday | Number of mod collection downloads today. |
+| [`std::int64_t`](#_2729762308880) | DownloadsTotal | Number of total mod collection downloads. |
+| [`std::int64_t`](#_2729762308880) | DownloadsUnique | Number of unique mod collection downloads. |
+| [`std::int64_t`](#_2729762308880) | RatingTotal30Days | Number of times this mod collection has been rated. |
+| [`std::int64_t`](#_2729762308880) | RatingPositive30Days | Number of positive ratings over 30 days. |
+| [`std::int64_t`](#_2729762308880) | RatingNegative30Days | Number of negative ratings over 30 days. |
+| [`std::int64_t`](#_2729762308880) | RatingTotal | Number of times this mod collection has been rated. |
+| [`std::int64_t`](#_2729762308880) | RatingPositive | Number of positive ratings. |
+| [`std::int64_t`](#_2729762308880) | RatingNegative | Number of negative ratings. |
+| [`std::int64_t`](#_2729762308880) | NumberOfComments | Number of comments. |
+| [`std::int64_t`](#_2729762308880) | NumberOfFollowers | Number of followers. |
+| [`std::int64_t`](#_2729762308880) | NumberOfMods | Number of mods in the collection. |
 </RefTable>
 
 
@@ -7861,9 +8127,9 @@ This struct contains strings that should be displayed to a user when displaying 
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::Terms::TermsButtons`](#_2048913815280) | Buttons | It contains the text details for the terms |
-| [`Modio::Terms::TermsLinks`](#_2048913819680) | Links | Link structs to contain all related terms |
-| [`std::string`](#_2048880497008) | TermsText | The plaintext version of the mod.io terms of use |
+| [`Modio::Terms::TermsButtons`](#_2729826307568) | Buttons | It contains the text details for the terms |
+| [`Modio::Terms::TermsLinks`](#_2729826311968) | Links | Link structs to contain all related terms |
+| [`std::string`](#_2729792686000) | TermsText | The plaintext version of the mod.io terms of use |
 </RefTable>
 
 
@@ -7882,10 +8148,10 @@ Contains information about a successful transaction for a mod
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::ModID`](#_2048893048768) | AssociatedModID | The mod the purchase was for |
-| [`std::uint64_t`](#_2048845730672) | Price | The price the mod was purchased for |
-| [`std::uint64_t`](#_2048845730672) | UpdatedUserWalletBalance | The updated balance in the user's wallet after the transaction |
-| [`Modio::ModInfo`](#_2048899046032) | Mod | ModInfo of the mod that was purchase and subscribed to |
+| [`Modio::ModID`](#_2729805315840) | AssociatedModID | The mod the purchase was for |
+| [`std::uint64_t`](#_2729762309040) | Price | The price the mod was purchased for |
+| [`std::uint64_t`](#_2729762309040) | UpdatedUserWalletBalance | The updated balance in the user's wallet after the transaction |
+| [`Modio::ModInfo`](#_2729811303296) | Mod | ModInfo of the mod that was purchase and subscribed to |
 </RefTable>
 
 
@@ -7949,7 +8215,7 @@ Specifies the role of the user in relation to the specified Game ID.
 #### Enums
 
 
-##### UserRoleType {#_2048914590992} 
+##### UserRoleType {#_2729826987776} 
 
 An enum that specifies a particular users role in relation to a specific resource type (e.g. game)
 
@@ -7996,15 +8262,14 @@ Constructor for a user role info object
 
 
 
-
 #### Variables
 
 <RefTable colWidths={['30%', '20%', '50%']} stripes="odd">
 | | | |
 |-|-|-|
-| [`Modio::UserRoleResourceType`](#_2048914590096) | Type | the area of involement |
-| [`Modio::UserRoleInfo::UserRoleType`](#_2048914590992) | Role | the role of the user within that specific game. |
-| [`std::int64_t`](#_2048845730512) | UnderlyingId |  |
+| [`Modio::UserRoleResourceType`](#_2729826986880) | Type | the area of involement |
+| [`Modio::UserRoleInfo::UserRoleType`](#_2729826987776) | Role | the role of the user within that specific game. |
+| [`std::int64_t`](#_2729762308880) | UnderlyingId |  |
 </RefTable>
 
 
@@ -8015,7 +8280,7 @@ Constructor for a user role info object
 ## Enums
 
 
-### Environment {#_2048892962096} 
+### Environment {#_2729805237472} 
 
 Enum representing what environment your game is deployed in
 
@@ -8031,7 +8296,7 @@ Enum representing what environment your game is deployed in
 
 
 
-### Portal {#_2048892975456} 
+### Portal {#_2729805242528} 
 
 Enum representing the store or service your game is being distributed through
 
@@ -8057,7 +8322,7 @@ Enum representing the store or service your game is being distributed through
 
 
 
-### ModfilePlatform {#_2048892980544} 
+### ModfilePlatform {#_2729805247616} 
 
 Enum representing the platform(s) that a modfile is enabled for
 
@@ -8086,7 +8351,7 @@ Enum representing the platform(s) that a modfile is enabled for
 
 
 
-### LogoSize {#_2048892984864} 
+### LogoSize {#_2729805251936} 
 
 Enum representing mod logo sizes
 
@@ -8104,7 +8369,7 @@ Enum representing mod logo sizes
 
 
 
-### IconSize {#_2048892989104} 
+### IconSize {#_2729805256176} 
 
 Enum representing game icon sizes
 
@@ -8122,7 +8387,7 @@ Enum representing game icon sizes
 
 
 
-### AvatarSize {#_2048892993216} 
+### AvatarSize {#_2729805260288} 
 
 Enum representing avatar image sizes
 
@@ -8139,7 +8404,7 @@ Enum representing avatar image sizes
 
 
 
-### GallerySize {#_2048892997328} 
+### GallerySize {#_2729805264400} 
 
 Enum representing an image gallery size
 
@@ -8156,7 +8421,7 @@ Enum representing an image gallery size
 
 
 
-### Language {#_2048893862496} 
+### Language {#_2729806091008} 
 
 Enum representing the languages mod.io support responses in
 
@@ -8191,7 +8456,7 @@ Enum representing the languages mod.io support responses in
 
 
 
-### AuthenticationProvider {#_2048893864272} 
+### AuthenticationProvider {#_2729806092784} 
 
 Simple struct to encapsulate data passed to external authentication systems
 
@@ -8219,7 +8484,7 @@ Simple struct to encapsulate data passed to external authentication systems
 
 
 
-### LogLevel {#_2048893868800} 
+### LogLevel {#_2729806097312} 
 
 Degree of severity for the log output
 
@@ -8238,7 +8503,7 @@ Degree of severity for the log output
 
 
 
-### LogCategory {#_2048893869920} 
+### LogCategory {#_2729806098432} 
 
 The category of the log message (usually the internal service the message is originating from)
 
@@ -8261,7 +8526,7 @@ The category of the log message (usually the internal service the message is ori
 
 
 
-### Rating {#_2048893870896} 
+### Rating {#_2729806099408} 
 
 A rating for a mod.
 
@@ -8278,7 +8543,7 @@ A rating for a mod.
 
 
 
-### ObjectVisibility {#_2048893871584} 
+### ObjectVisibility {#_2729806100096} 
 
 The visibility of a mod.
 
@@ -8294,7 +8559,7 @@ The visibility of a mod.
 
 
 
-### LogicalOperator {#_2048893872272} 
+### LogicalOperator {#_2729806100784} 
 
 Boolean operator used when combining multiple values
 
@@ -8310,7 +8575,7 @@ Boolean operator used when combining multiple values
 
 
 
-### PlatformStatus {#_2048893872864} 
+### PlatformStatus {#_2729806101376} 
 
 File approval status to filter by. Passed in ExtendedInitializationParameters for the duration of a session.
 
@@ -8327,7 +8592,7 @@ File approval status to filter by. Passed in ExtendedInitializationParameters fo
 
 
 
-### EntitlementType {#_2048893877056} 
+### EntitlementType {#_2729806105568} 
 
 Type of entitlement
 
@@ -8343,7 +8608,7 @@ Type of entitlement
 
 
 
-### StorageLocation {#_2048894246944} 
+### StorageLocation {#_2729806491888} 
 
 Where the storage has been written to
 
@@ -8359,7 +8624,7 @@ Where the storage has been written to
 
 
 
-### StorageUsage {#_2048894247632} 
+### StorageUsage {#_2729806492576} 
 
 The type of storage usage
 
@@ -8375,7 +8640,7 @@ The type of storage usage
 
 
 
-### ModCommunityOptions {#_2048895525168} 
+### ModCommunityOptions {#_2729807848768} 
 
 Community options for a game	* 0 = None set (default)	* 1 = Comments are enabled	* 64 = Enable Previews	* 128 = Enable Preview URLs	* 1024 = Allow mod dependencies	* 8192 = Enable Collections	* 16384 = Enable Collection Comments
 
@@ -8396,7 +8661,7 @@ Community options for a game	* 0 = None set (default)	* 1 = Comments are enabled
 
 
 
-### MaturityOption {#_2048895597472} 
+### MaturityOption {#_2729807937584} 
 
 Maturity types classification according to the mod.io API	* 0 = None set (default)	* 1 = Alcohol	* 2 = Drugs	* 4 = Violence	* 8 = Explicit
 
@@ -8415,7 +8680,7 @@ Maturity types classification according to the mod.io API	* 0 = None set (defaul
 
 
 
-### OAuthTokenState {#_2048896776192} 
+### OAuthTokenState {#_2729809034128} 
 
 OAuth token object
 
@@ -8432,7 +8697,7 @@ OAuth token object
 
 
 
-### ModServerSideStatus {#_2048898411712} 
+### ModServerSideStatus {#_2729810668688} 
 
 Possible status as received from the server
 
@@ -8449,7 +8714,7 @@ Possible status as received from the server
 
 
 
-### HttpError {#_2048901879968} 
+### HttpError {#_2729814171776} 
 
 
 
@@ -8477,7 +8742,7 @@ Possible status as received from the server
 
 
 
-### FilesystemError {#_2048901918496} 
+### FilesystemError {#_2729814210304} 
 
 
 
@@ -8502,7 +8767,7 @@ Possible status as received from the server
 
 
 
-### UserAuthError {#_2048901948336} 
+### UserAuthError {#_2729814240144} 
 
 
 
@@ -8523,7 +8788,7 @@ Possible status as received from the server
 
 
 
-### UserDataError {#_2048901976448} 
+### UserDataError {#_2729814268352} 
 
 
 
@@ -8539,7 +8804,7 @@ Possible status as received from the server
 
 
 
-### ArchiveError {#_2048902002272} 
+### ArchiveError {#_2729814294176} 
 
 
 
@@ -8555,7 +8820,7 @@ Possible status as received from the server
 
 
 
-### GenericError {#_2048902030384} 
+### GenericError {#_2729814322288} 
 
 
 
@@ -8580,7 +8845,7 @@ Possible status as received from the server
 
 
 
-### SystemError {#_2048902063472} 
+### SystemError {#_2729814355376} 
 
 
 
@@ -8595,7 +8860,7 @@ Possible status as received from the server
 
 
 
-### ZlibError {#_2048902093408} 
+### ZlibError {#_2729814385440} 
 
 
 
@@ -8623,7 +8888,7 @@ Possible status as received from the server
 
 
 
-### ModManagementError {#_2048902129744} 
+### ModManagementError {#_2729814421616} 
 
 
 
@@ -8645,7 +8910,7 @@ Possible status as received from the server
 
 
 
-### ModValidationError {#_2048902163680} 
+### ModValidationError {#_2729814455552} 
 
 
 
@@ -8661,7 +8926,7 @@ Possible status as received from the server
 
 
 
-### MonetizationError {#_2048902196064} 
+### MonetizationError {#_2729814487936} 
 
 
 
@@ -8688,7 +8953,7 @@ Possible status as received from the server
 
 
 
-### ParentalControlRestriction {#_2048902234480} 
+### ParentalControlRestriction {#_2729814526464} 
 
 
 
@@ -8703,7 +8968,7 @@ Possible status as received from the server
 
 
 
-### MetricsError {#_2048902332608} 
+### MetricsError {#_2729814558928} 
 
 
 
@@ -8722,7 +8987,7 @@ Possible status as received from the server
 
 
 
-### PremiumFeaturesError {#_2048902367680} 
+### PremiumFeaturesError {#_2729814594000} 
 
 
 
@@ -8737,7 +9002,7 @@ Possible status as received from the server
 
 
 
-### ApiError {#_2048902415376} 
+### ApiError {#_2729814641696} 
 
 
 
@@ -8843,7 +9108,7 @@ Possible status as received from the server
 
 
 
-### ErrorConditionTypes {#_2048902981536} 
+### ErrorConditionTypes {#_2729815069248} 
 
 Enum describing the different conditions a Modio::ErrorCode can satisfy Check if a Modio::ErrorCode meets a particular condition using ErrorCodeMatches
 
@@ -8911,7 +9176,7 @@ Enum describing the different conditions a Modio::ErrorCode can satisfy Check if
 
 
 
-### ModState {#_2048905061632} 
+### ModState {#_2729817457120} 
 
 Enum representing the current state of a mod
 
@@ -8931,7 +9196,7 @@ Enum representing the current state of a mod
 
 
 
-### UserSubscriptionListChangeType {#_2048906788608} 
+### UserSubscriptionListChangeType {#_2729819023328} 
 
 Enum indicating if a mod was added or removed when calculating the difference of two user subscription lists
 
@@ -8948,7 +9213,7 @@ Enum indicating if a mod was added or removed when calculating the difference of
 
 
 
-### ReportType {#_2048910143616} 
+### ReportType {#_2729822330640} 
 
 The type of report being made
 
@@ -8970,7 +9235,7 @@ The type of report being made
 
 
 
-### EntitlementConsumptionState {#_2048910382064} 
+### EntitlementConsumptionState {#_2729822569072} 
 
 State of an entitlement consumption transaction
 
@@ -8988,7 +9253,7 @@ State of an entitlement consumption transaction
 
 
 
-### ModFileCookStatus {#_2048910824272} 
+### ModFileCookStatus {#_2729823031168} 
 
 Possible status as received from the server
 
@@ -9008,7 +9273,7 @@ Possible status as received from the server
 
 
 
-### ModFileCookLogSeverity {#_2048910825712} 
+### ModFileCookLogSeverity {#_2729823032608} 
 
 Possible status as received from the server
 
@@ -9029,7 +9294,7 @@ Possible status as received from the server
 
 
 
-### GameCommunityOptions {#_2048911369392} 
+### GameCommunityOptions {#_2729823544176} 
 
 Community options for a game	* 0 = None set (default)	* 1 = Comments are enabled	* 2 = Guides are enabled	* 4 = Pin on homepage	* 8 = Show on homepage	* 16 = Show more on homepage	* 32 = Allow change status	* 64 = Enable Previews (Game must be hidden)	* 128 = Allow Preview Share-URL (Previews must be enabled)	* 256 = Allow negative ratings	* 512 = Allow mods to be edited on web	* 1024 = Allow mod dependencies	* 2048 = Allow comments on guides
 
@@ -9056,7 +9321,7 @@ Community options for a game	* 0 = None set (default)	* 1 = Comments are enabled
 
 
 
-### GameMaturityOptions {#_2048911422112} 
+### GameMaturityOptions {#_2729823596928} 
 
 Maturity options for a game	* 0 = Don't allow mature content in mods (default)	* 1 = This game allows mods containing mature content	* 2 = This game is for mature audiences only
 
@@ -9073,7 +9338,7 @@ Maturity options for a game	* 0 = Don't allow mature content in mods (default)	*
 
 
 
-### GameMonetizationOptions {#_2048911479024} 
+### GameMonetizationOptions {#_2729823653840} 
 
 Monetization properties of a game	* 0 = None set (default)	* 1 = Monetization is enabled	* 2 = Marketplace is enabled	* 4 = Partner Program is enabled	* 8 = Scarcity feature is enabled (limited items)	* 16 = Forced Scarcity feature enabled, limiting mod creators to a scarcity range	* 32 = Unified monetization enabled	* 64 = Removes the requirements of files for monetized mods	* 128 = Premium Features	* 256 = Currency Packs can be purchased via the web, rather than just in-game	* 512 = Mods can be purchased via the web, rather than just in-game	* 1024 = UGC Self Refunds are disabled	* 2048 = Marketplace USD is enabled
 
@@ -9100,7 +9365,7 @@ Monetization properties of a game	* 0 = None set (default)	* 1 = Monetization is
 
 
 
-### GameCloudCookingStatus {#_2048912107424} 
+### GameCloudCookingStatus {#_2729824310864} 
 
 Cloud Cooking status for this game
 
@@ -9121,7 +9386,7 @@ Cloud Cooking status for this game
 
 
 
-### UserRoleResourceType {#_2048914590096} 
+### UserRoleResourceType {#_2729826986880} 
 
 The type of resource the role is associated with
 

@@ -176,6 +176,7 @@ namespace Modio
 					}
 					else
 					{
+						Modio::Detail::SDKSessionData::InvalidateModCache(CurrentModID);
 						Modio::Detail::SDKSessionData::GetModManagementEventLog().AddEntry(
 							Modio::ModManagementEvent{ CurrentModID,
 													   Modio::ModManagementEvent::EventType::Uploaded,

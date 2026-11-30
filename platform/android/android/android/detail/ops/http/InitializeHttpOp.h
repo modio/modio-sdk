@@ -11,15 +11,16 @@
 #pragma once
 
 #include "android/HttpSharedState.h"
-#include "modio/detail/MbedtlsWrapper.h"
 #include "modio/core/ModioBuffer.h"
 #include "modio/core/ModioErrorCode.h"
 #include "modio/detail/AsioWrapper.h"
+#include "modio/detail/FilesystemWrapper.h"
+#include "modio/detail/MbedtlsWrapper.h"
 #include "modio/file/ModioFile.h"
 #include "modio/file/ModioFileService.h"
-#include "modio/detail/FilesystemWrapper.h"
 #include <memory>
 #include <string>
+#include <vector>
 
 #include <asio/yield.hpp>
 namespace Modio
@@ -48,54 +49,43 @@ namespace Modio
 							return;
 						}
 					}
-					
-					Modio::filesystem::path certificateFilePath =
-						Modio::Detail::AndroidContextService::Get().GetJavaClassModio()->GetCertificatePath().c_str();
 
-					const std::string certFilePathStr = certificateFilePath.string();
-					 
-					if (Modio::Detail::Services::GetGlobalService<Modio::Detail::FileService>().FileExists(certificateFilePath))
+					std::vector<std::vector<unsigned char>> RootCertificates =
+						Modio::Detail::AndroidContextService::Get().GetJavaClassModio()->GetSystemRootCertificates();
+
+					mbedtls_x509_crt_init(&SharedState->CACertificates);
+
+					std::size_t LoadedCount = 0;
+					for (const std::vector<unsigned char>& Der : RootCertificates)
 					{
-						mbedtls_x509_crt_init(&SharedState->CACertificates);
-						int CertParseResult = 0;
-
-						if ((CertParseResult = mbedtls_x509_crt_parse_file(&SharedState->CACertificates,
-																		   certFilePathStr.c_str())) < 0)
+						if (mbedtls_x509_crt_parse_der(&SharedState->CACertificates, Der.data(), Der.size()) == 0)
 						{
-							Modio::Detail::Logger().Log(Modio::LogLevel::Error, Modio::LogCategory::Http,
-														"Could not parse root certificates from "
-														"{0}, error {1}",
-														certFilePathStr.c_str(), CertParseResult * -1);
-							Self.complete(Modio::make_error_code(Modio::HttpError::HttpNotInitialized));
-							return;
+							LoadedCount++;
 						}
-						else
-						{
-							mbedtls_ssl_conf_ca_chain(&SharedState->SSLConfiguration, &SharedState->CACertificates,
-													  nullptr);
-							Self.complete({});
-							return;
-						}
-						
 					}
-					else
+
+					if (LoadedCount == 0)
 					{
 						Modio::Detail::Logger().Log(
 							Modio::LogLevel::Error, Modio::LogCategory::Http,
-							"Could not load root certificate list from {}", certFilePathStr.c_str());
+							"Could not load any root certificates from the Android system trust store ({} supplied)",
+							RootCertificates.size());
 						Self.complete(Modio::make_error_code(Modio::HttpError::HttpNotInitialized));
 						return;
 					}
 
+					Modio::Detail::Logger().Log(Modio::LogLevel::Info, Modio::LogCategory::Http,
+												"Loaded {} of {} root certificates from the Android system trust store",
+												LoadedCount, RootCertificates.size());
+					mbedtls_ssl_conf_ca_chain(&SharedState->SSLConfiguration, &SharedState->CACertificates, nullptr);
+					Self.complete({});
+					return;
 				}
 			}
 
 		private:
-			Modio::Detail::DynamicBuffer CertificateBuffer {};
-			std::unique_ptr<Modio::Detail::File> CertificateFile {};
 			ModioAsio::coroutine CoroutineState {};
 			std::shared_ptr<HttpSharedState> SharedState {};
-			Modio::filesystem::path CertificatesFolder {};
 		};
 	} // namespace Detail
 } // namespace Modio

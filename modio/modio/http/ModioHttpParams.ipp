@@ -127,6 +127,19 @@ namespace Modio
 			return *this;
 		}
 
+		Modio::Detail::HttpRequestParams HttpRequestParams::SetCookID(Modio::CookUuid ID) const
+		{
+			HttpRequestParams NewParamsInstance(*this);
+			NewParamsInstance.CookID = *ID;
+			return NewParamsInstance;
+		}
+
+		Modio::Detail::HttpRequestParams& HttpRequestParams::SetCookID(Modio::CookUuid ID)
+		{
+			this->CookID = *ID;
+			return *this;
+		}
+
 		Modio::Detail::HttpRequestParams HttpRequestParams::AddQueryParamRaw(const std::string& Key,
 																			 const std::string& Value) const
 		{
@@ -165,7 +178,7 @@ namespace Modio
 		Modio::Detail::HttpRequestParams& HttpRequestParams::AddHeaderRaw(const std::string& Key,
 																		  const std::string& Value)
 		{
-			if (QueryParameters.count(Key) == 0)
+			if (AdditionalHeaders.count(Key) == 0)
 			{
 				this->AdditionalHeaders.emplace(Key, Value);
 			}
@@ -754,6 +767,7 @@ namespace Modio
 			  UserID(0),
 			  CollectionID(0),
 			  TargetUserID(0),
+			  CookID(""),
 			  CurrentOperationType(Modio::Detail::Verb::GET),
 			  CurrentAPIVersion(Modio::Detail::APIVersion::V1)
 		{}
@@ -857,6 +871,7 @@ namespace Modio
 			String::ReplaceAll(TempResourcePath, "{mod-id}", std::to_string(ModID));
 			String::ReplaceAll(TempResourcePath, "{user-id}", std::to_string(UserID));
 			String::ReplaceAll(TempResourcePath, "{collection-id}", std::to_string(CollectionID));
+			String::ReplaceAll(TempResourcePath, "{cook-id}", CookID);
 			String::ReplaceAll(TempResourcePath, "{target-user-id}", std::to_string(TargetUserID));
 
 			return TempResourcePath;

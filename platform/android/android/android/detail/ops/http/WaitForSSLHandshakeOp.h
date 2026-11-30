@@ -10,10 +10,10 @@
 
 #pragma once
 #include "android/HttpSharedState.h"
-#include "modio/detail/MbedtlsWrapper.h"
 #include "modio/core/ModioErrorCode.h"
 #include "modio/core/ModioServices.h"
 #include "modio/detail/AsioWrapper.h"
+#include "modio/detail/MbedtlsWrapper.h"
 #include "modio/detail/ModioConstants.h"
 #include "modio/timer/ModioTimer.h"
 #include <memory>
@@ -56,6 +56,30 @@ namespace Modio
 							Modio::Detail::Logger().Log(Modio::LogLevel::Error, Modio::LogCategory::Http,
 														"Error {} received when trying to establish SSL handshake",
 														HandshakeStatus);
+							if (HandshakeStatus == MBEDTLS_ERR_X509_CERT_VERIFY_FAILED)
+							{
+								const uint32_t VerifyResult = mbedtls_ssl_get_verify_result(&Request->SSLContext);
+								char VerifyInfo[512] = {};
+								mbedtls_x509_crt_verify_info(VerifyInfo, sizeof(VerifyInfo), "", VerifyResult);
+								Modio::Detail::Logger().Log(
+									Modio::LogLevel::Error, Modio::LogCategory::Http,
+									"TLS certificate verification failed (flags 0x{:x}) for {}: {}", VerifyResult,
+									Request->Parameters.GetServerAddress(), VerifyInfo);
+							}
+							Self.complete(Modio::make_error_code(Modio::HttpError::CannotOpenConnection));
+							return;
+						}
+					}
+
+					{
+						const uint32_t VerifyResult = mbedtls_ssl_get_verify_result(&Request->SSLContext);
+						if (VerifyResult != 0)
+						{
+							char VerifyInfo[256] = {};
+							mbedtls_x509_crt_verify_info(VerifyInfo, sizeof(VerifyInfo), "", VerifyResult);
+							Modio::Detail::Logger().Log(Modio::LogLevel::Error, Modio::LogCategory::Http,
+														"TLS certificate verification failed (flags 0x{:x}): {}",
+														VerifyResult, VerifyInfo);
 							Self.complete(Modio::make_error_code(Modio::HttpError::CannotOpenConnection));
 							return;
 						}

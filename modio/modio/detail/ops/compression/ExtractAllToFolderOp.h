@@ -38,16 +38,20 @@ namespace Modio
 				Modio::Detail::ArchiveReader ArchiveView;
 				Modio::Optional<Modio::ModID> ModId {};
 				Modio::Optional<std::weak_ptr<Modio::ModProgressInfo>> ProgressInfo {};
+				bool IsTempMod;
 				std::vector<Modio::Detail::ArchiveFileImplementation::ArchiveEntry>::iterator CurrentEntryIterator {};
 				ExtractAllImpl(ModioAsio::coroutine CoroutineState, Modio::filesystem::path ArchivePath,
 							   Modio::filesystem::path RootOutputPath, Modio::Detail::ArchiveReader ArchiveView,
-							   Modio::Optional<Modio::ModID> ModId, Modio::Optional<std::weak_ptr<Modio::ModProgressInfo>> ProgressInfo)
+							   Modio::Optional<Modio::ModID> ModId, Modio::Optional<std::weak_ptr<Modio::ModProgressInfo>> ProgressInfo, 
+							   bool IsTempMod = false)
 					: CoroutineState(CoroutineState),
 					  ArchivePath(ArchivePath),
 					  RootOutputPath(RootOutputPath),
 					  ArchiveView(std::move(ArchiveView)),
 					  ModId(ModId),
-					  ProgressInfo(ProgressInfo) {}
+					  ProgressInfo(ProgressInfo),
+					  IsTempMod(IsTempMod)
+				{}
 			};
 			Modio::StableStorage<ExtractAllImpl> Impl {};
 
@@ -60,14 +64,14 @@ namespace Modio
 
 			ExtractAllToFolderOp(Modio::filesystem::path ArchivePath, Modio::filesystem::path RootOutputPath,
 								 Modio::Optional<Modio::ModID> ModId,
-								 Modio::Optional<std::weak_ptr<Modio::ModProgressInfo>> ProgressInfo)
+								 Modio::Optional<std::weak_ptr<Modio::ModProgressInfo>> ProgressInfo, bool IsTempMod = false)
 			{
 				Impl = std::make_shared<ExtractAllImpl>(ExtractAllImpl ({},
 																		ArchivePath,
 																		RootOutputPath,
 																		Modio::Detail::ArchiveReader(ArchivePath), 
 																	    ModId,
-																		ProgressInfo));
+																	    ProgressInfo, IsTempMod));
 			}
 
 			template<typename CoroType>
@@ -113,7 +117,7 @@ namespace Modio
 					yield ValidateDiskSpaceForArchiveAsync(Impl->RootOutputPath, 
 														   Impl->ArchiveView.begin(),
 														   Impl->ArchiveView.end(), 
-														   Impl->ModId,
+														   Impl->ModId, Impl->IsTempMod,
 														   std::move(Self));
 					if (ec)
 					{
@@ -156,6 +160,8 @@ namespace Modio
 								(Impl->CurrentEntryIterator->FilePath.string().find("..") != std::string::npos) ||
 								(Impl->CurrentEntryIterator->FilePath.string().find("\\") == 0) ||
 								(Impl->CurrentEntryIterator->FilePath.string().find("/") == 0) ||
+								(Impl->CurrentEntryIterator->FilePath.string().find(":") == 0) ||
+								(Impl->CurrentEntryIterator->FilePath.has_root_name()) ||
 								(Impl->CurrentEntryIterator->FilePath.is_absolute()))
 							{
 								Modio::Detail::Logger().Log(
@@ -202,10 +208,11 @@ namespace Modio
 		auto ExtractAllFilesAsync(Modio::filesystem::path ArchiveFile, Modio::filesystem::path AbsoluteDestinationPath,
 								  Modio::Optional<Modio::ModID> ModId,
 								  Modio::Optional<std::weak_ptr<Modio::ModProgressInfo>> ProgressInfo,
+								  bool IsTempMod,
 								  CompletionTokenType&& Token)
 		{
 			return ModioAsio::async_compose<CompletionTokenType, void(Modio::ErrorCode, Modio::FileSize)>(
-				ExtractAllToFolderOp(ArchiveFile, AbsoluteDestinationPath, ModId, ProgressInfo), Token,
+				ExtractAllToFolderOp(ArchiveFile, AbsoluteDestinationPath, ModId, ProgressInfo, IsTempMod), Token,
 				Modio::Detail::Services::GetGlobalContext().get_executor());
 		}
 	} // namespace Detail

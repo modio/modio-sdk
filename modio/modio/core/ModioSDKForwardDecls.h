@@ -41,6 +41,9 @@ namespace Modio
 	class ModInfoList;
 	struct ModFileCookInfo;
 	class ModFileCookInfoList;
+	enum class ModfilePlatform : std::int32_t;
+	struct CookUuid;
+	struct CookLog;
 	using Timestamp = std::uint64_t;
 	using GalleryIndex = std::size_t;
 	class ModTagOptions;
@@ -51,6 +54,8 @@ namespace Modio
 	struct EmailAuthCode;
 	struct GameInfo;
 	class GameInfoList;
+	struct GuideInfo;
+	class GuideInfoList;
 	class UserList;
 	enum class Language : std::int32_t;
 	struct UserRoleInfo;

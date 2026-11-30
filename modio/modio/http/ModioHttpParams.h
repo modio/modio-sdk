@@ -175,6 +175,10 @@ namespace Modio
 
 			MODIO_IMPL HttpRequestParams& SetModCollectionID(Modio::ModCollectionID ID);
 
+			MODIO_IMPL HttpRequestParams SetCookID(Modio::CookUuid ID) const;
+
+			MODIO_IMPL HttpRequestParams& SetCookID(Modio::CookUuid ID);
+
 			MODIO_IMPL HttpRequestParams AddQueryParamRaw(const std::string& Key, const std::string& Value) const;
 			MODIO_IMPL HttpRequestParams& AddQueryParamRaw(const std::string& Key, const std::string& Value);
 
@@ -342,6 +346,7 @@ namespace Modio
 				  UserID(0),
 				  CollectionID(0),
 				  TargetUserID(0),
+				  CookID(""),
 				  CurrentOperationType(CurrentOperationType),
 				  CurrentAPIVersion(Modio::Detail::APIVersion::V1)
 			{}
@@ -354,6 +359,7 @@ namespace Modio
 				  UserID(0),
 				  CollectionID(0),
 				  TargetUserID(0),
+				  CookID(""),
 				  CurrentOperationType(CurrentOperationType),
 				  CurrentAPIVersion(Modio::Detail::APIVersion::V1)
 			{}
@@ -366,6 +372,7 @@ namespace Modio
 				  UserID(0),
 				  CollectionID(0),
 				  TargetUserID(0),
+				  CookID(""),
 				  CurrentOperationType(Modio::Detail::Verb::GET),
 				  CurrentAPIVersion(Modio::Detail::APIVersion::V1)
 			{}
@@ -409,6 +416,7 @@ namespace Modio
 			std::uint64_t UserID {};
 			std::uint64_t CollectionID {};
 			std::uint64_t TargetUserID {};
+			std::string CookID {};
 
 			// This should most likely be a ID into a separate payload store or
 			// let it be put as a different parameter

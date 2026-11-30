@@ -89,6 +89,7 @@ namespace Modio
 			Detail::ParseSafe(Json, ModInfo.CommunityOptions, "community_options");
 			Detail::ParseSafe(Json, ModInfo.ProfileName, "name");
 			Detail::ParseSafe(Json, ModInfo.ProfileURL, "profile_url");
+			Detail::ParseSafe(Json, ModInfo.HomepageURL, "homepage_url");
 			Detail::ParseSafe(Json, ModInfo.ProfileSubmittedBy, "submitted_by");
 			Detail::ParseSafe(Json, ModInfo.ProfileSummary, "summary");
 			Detail::ParseSafe(Json, ModInfo.ModStatus, "status");
@@ -128,6 +129,7 @@ namespace Modio
 							   {"community_options", Info.CommunityOptions},
 							   {"name", Info.ProfileName},
 							   {"profile_url", Info.ProfileURL},
+							   {"homepage_url", Info.HomepageURL},
 							   {"submitted_by", Info.ProfileSubmittedBy},
 							   {"summary", Info.ProfileSummary},
 							   {"status", Info.ModStatus},

@@ -51,7 +51,7 @@ namespace Modio
 				}
 
 				mbedtls_ssl_conf_rng(&SSLConfiguration, mbedtls_ctr_drbg_random, &RandomContext);
-				mbedtls_ssl_conf_authmode(&SSLConfiguration, MBEDTLS_SSL_VERIFY_NONE);
+				mbedtls_ssl_conf_authmode(&SSLConfiguration, MBEDTLS_SSL_VERIFY_REQUIRED);
 				return {};
 			}
 

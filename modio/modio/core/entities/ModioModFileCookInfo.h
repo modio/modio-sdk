@@ -145,7 +145,7 @@ namespace Modio
 	struct ModFileCookInfo
 	{
 		/// @brief The UUID of a cook.
-		std::string CookUuid;
+		Modio::CookUuid CookUuid;
 		/// @brief Unique modfile id.
 		Modio::FileMetadataID Modfile = Modio::FileMetadataID(0);
 		/// @brief The platform being cooked for

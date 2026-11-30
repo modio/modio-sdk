@@ -111,6 +111,10 @@ namespace Modio
 										 std::function<void(Modio::ErrorCode, OtherArgs...)>& Handler);
 
 		template<typename... OtherArgs>
+		bool RequireValidCookUuid(const Modio::CookUuid& Uuid,
+								  std::function<void(Modio::ErrorCode, OtherArgs...)>& Handler);
+
+		template<typename... OtherArgs>
 		bool RequireValidGameID(const Modio::GameID& ID, std::function<void(Modio::ErrorCode, OtherArgs...)>& Handler);
 
 		template<typename... OtherArgs>

@@ -48,8 +48,7 @@ namespace Modio
 		UserRoleInfo(const UserRoleInfo&) = default;
 		UserRoleInfo(UserRoleInfo&&) = default;
 		UserRoleInfo& operator = (const UserRoleInfo&) = default;
-		UserRoleInfo& operator = (UserRoleInfo&) = default;
-
+		
 		/// @brief the area of involement
 		Modio::UserRoleResourceType Type;
 

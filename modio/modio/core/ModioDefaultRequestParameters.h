@@ -47,11 +47,14 @@ namespace Modio
         static const HttpRequestParams GenerateCloudCookingSasTokenRequest { Modio::Detail::Verb::POST, "/games/{game-id}/cloud-cooking/sas-token" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams ValidateCloudCookingBuildRequest { Modio::Detail::Verb::GET, "/games/{game-id}/cloud-cooking/validate-build" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams CloudCookingWebhookRequest { Modio::Detail::Verb::POST, "/games/{game-id}/cloud-cooking/webhook" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
+        static const HttpRequestParams GetGameCollectionTagOptionsRequest { Modio::Detail::Verb::GET, "/games/{game-id}/collection-tags" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams GetModCollectionsRequest { Modio::Detail::Verb::GET, "/games/{game-id}/collections" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams AddCollectionRequest { Modio::Detail::Verb::POST, "/games/{game-id}/collections" , GetContentTypeEnum("multipart/form-data") }; 
         static const HttpRequestParams DeleteCollectionRequest { Modio::Detail::Verb::DELETE, "/games/{game-id}/collections/{collection-id}" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams GetModCollectionRequest { Modio::Detail::Verb::GET, "/games/{game-id}/collections/{collection-id}" }; 
         static const HttpRequestParams UpdateCollectionRequest { Modio::Detail::Verb::POST, "/games/{game-id}/collections/{collection-id}" , GetContentTypeEnum("multipart/form-data") }; 
+        static const HttpRequestParams DeleteCollectionTagsRequest { Modio::Detail::Verb::DELETE, "/games/{game-id}/collections/{collection-id}/collection-tags" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
+        static const HttpRequestParams GetCollectionTagsRequest { Modio::Detail::Verb::GET, "/games/{game-id}/collections/{collection-id}/collection-tags" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams GetCollectionCommentsRequest { Modio::Detail::Verb::GET, "/games/{game-id}/collections/{collection-id}/comments" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams AddCollectionCommentRequest { Modio::Detail::Verb::POST, "/games/{game-id}/collections/{collection-id}/comments" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams DeleteCollectionCommentRequest { Modio::Detail::Verb::DELETE, "/games/{game-id}/collections/{collection-id}/comments/{comment-id}" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
@@ -67,6 +70,7 @@ namespace Modio
         static const HttpRequestParams SubscribeToCollectionModsRequest { Modio::Detail::Verb::POST, "/games/{game-id}/collections/{collection-id}/subscriptions" }; 
         static const HttpRequestParams GetCookRunnersRequest { Modio::Detail::Verb::GET, "/games/{game-id}/cook-runners" }; 
         static const HttpRequestParams BrowseGameCooksRequest { Modio::Detail::Verb::GET, "/games/{game-id}/cooks" }; 
+        static const HttpRequestParams GetCloudCookingCookLogsRequest { Modio::Detail::Verb::GET, "/games/{game-id}/cooks/{cook-id}/logs" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams GetGuidesRequest { Modio::Detail::Verb::GET, "/games/{game-id}/guides" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams AddGuideRequest { Modio::Detail::Verb::POST, "/games/{game-id}/guides" , GetContentTypeEnum("multipart/form-data") }; 
         static const HttpRequestParams GetGuidesTagsRequest { Modio::Detail::Verb::GET, "/games/{game-id}/guides/tags" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
@@ -79,6 +83,9 @@ namespace Modio
         static const HttpRequestParams GetGuideCommentRequest { Modio::Detail::Verb::GET, "/games/{game-id}/guides/{guide-id}/comments/{comment-id}" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams UpdateGuideCommentRequest { Modio::Detail::Verb::PUT, "/games/{game-id}/guides/{guide-id}/comments/{comment-id}" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams AddGuideCommentKarmaRequest { Modio::Detail::Verb::POST, "/games/{game-id}/guides/{guide-id}/comments/{comment-id}/karma" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
+        static const HttpRequestParams GetGameInventoriesRequest { Modio::Detail::Verb::GET, "/games/{game-id}/inventories" }; 
+        static const HttpRequestParams AddGameInventoryRequest { Modio::Detail::Verb::POST, "/games/{game-id}/inventories" , GetContentTypeEnum("application/json") }; 
+        static const HttpRequestParams EditGameInventoryRequest { Modio::Detail::Verb::POST, "/games/{game-id}/inventories/{inventory-id}" , GetContentTypeEnum("application/json") }; 
         static const HttpRequestParams AddGameMediaRequest { Modio::Detail::Verb::POST, "/games/{game-id}/media" , GetContentTypeEnum("multipart/form-data") }; 
         static const HttpRequestParams GetModsRequest { Modio::Detail::Verb::GET, "/games/{game-id}/mods" }; 
         static const HttpRequestParams AddModRequest { Modio::Detail::Verb::POST, "/games/{game-id}/mods" , GetContentTypeEnum("multipart/form-data") }; 
@@ -114,6 +121,8 @@ namespace Modio
         static const HttpRequestParams GetModfileRequest { Modio::Detail::Verb::GET, "/games/{game-id}/mods/{mod-id}/files/{file-id}" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams EditModfileRequest { Modio::Detail::Verb::PUT, "/games/{game-id}/mods/{mod-id}/files/{file-id}" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams ManagePlatformStatusRequest { Modio::Detail::Verb::POST, "/games/{game-id}/mods/{mod-id}/files/{file-id}/platforms" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
+        static const HttpRequestParams GetModInventoriesRequest { Modio::Detail::Verb::GET, "/games/{game-id}/mods/{mod-id}/inventories" }; 
+        static const HttpRequestParams SyncModInventoriesRequest { Modio::Detail::Verb::PUT, "/games/{game-id}/mods/{mod-id}/inventories" , GetContentTypeEnum("application/json") }; 
         static const HttpRequestParams DeleteModMediaRequest { Modio::Detail::Verb::DELETE, "/games/{game-id}/mods/{mod-id}/media" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams AddModMediaRequest { Modio::Detail::Verb::POST, "/games/{game-id}/mods/{mod-id}/media" , GetContentTypeEnum("multipart/form-data") }; 
         static const HttpRequestParams ReorderModMediaRequest { Modio::Detail::Verb::PUT, "/games/{game-id}/mods/{mod-id}/media/reorder" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
@@ -162,6 +171,7 @@ namespace Modio
         static const HttpRequestParams RegisterMonetizationUserRequest { Modio::Detail::Verb::POST, "/me/register" }; 
         static const HttpRequestParams RequestUserDelegationTokenRequest { Modio::Detail::Verb::POST, "/me/s2s/oauth/token" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams GetUserSubscriptionsRequest { Modio::Detail::Verb::GET, "/me/subscribed" }; 
+        static const HttpRequestParams GetAuthenticatedUserTokenRequest { Modio::Detail::Verb::GET, "/me/token" }; 
         static const HttpRequestParams GetUsersMutedRequest { Modio::Detail::Verb::GET, "/me/users/muted" }; 
         static const HttpRequestParams GetUserWalletRequest { Modio::Detail::Verb::GET, "/me/wallets" }; 
         static const HttpRequestParams MetricsSessionEndRequest { Modio::Detail::Verb::POST, "/metrics/sessions/end" , GetContentTypeEnum("application/json") }; 
@@ -170,6 +180,7 @@ namespace Modio
         static const HttpRequestParams ExchangeEmailSecurityCodeRequest { Modio::Detail::Verb::POST, "/oauth/emailexchange" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams RequestEmailSecurityCodeRequest { Modio::Detail::Verb::POST, "/oauth/emailrequest" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams LogoutRequest { Modio::Detail::Verb::POST, "/oauth/logout" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
+        static const HttpRequestParams ExchangeOauthTokenRequest { Modio::Detail::Verb::POST, "/oauth/token" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams PingRequest { Modio::Detail::Verb::GET, "/ping" }; 
         static const HttpRequestParams SubmitReportRequest { Modio::Detail::Verb::POST, "/report" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 
         static const HttpRequestParams S2sDisconnectUserRequest { Modio::Detail::Verb::DELETE, "/s2s/connections/{portal-id}" , GetContentTypeEnum("application/x-www-form-urlencoded") }; 

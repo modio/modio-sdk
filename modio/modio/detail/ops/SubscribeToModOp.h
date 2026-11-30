@@ -42,9 +42,11 @@ namespace Modio
 
 					yield Modio::Detail::PerformRequestAndGetResponseAsync(
 						ResponseBodyBuffer,
-						Modio::Detail::SubscribeToModRequest.SetGameID(GameID).SetModID(ModId).AddQueryParamRaw(
-							Modio::Detail::Constants::QueryParamStrings::IncludeDependecies,
-							(IncludeDependencies ? "true" : "false")),
+						Modio::Detail::SubscribeToModRequest.SetGameID(GameID)
+							.SetModID(ModId)
+							.AddQueryParamRaw(Modio::Detail::Constants::QueryParamStrings::IncludeDependecies,
+											  (IncludeDependencies ? "true" : "false"))
+							.AddPlatformStatusFilter(),
 						Modio::Detail::CachedResponse::Allow, std::move(Self));
 
 					if (Modio::ErrorCodeMatches(ec, Modio::ErrorConditionTypes::UserNotAuthenticatedError))

@@ -14,6 +14,7 @@
 #include "modio/detail/JsonWrapper.h"
 #include "modio/detail/ModioJsonHelpers.h"
 #include "modio/detail/serialization/ModioFileMetadataSerialization.h"
+#include "modio/detail/serialization/ModioGameInfoSerialization.h"
 #include "modio/detail/serialization/ModioStrongIntegerSerialization.h"
 
 namespace Modio
@@ -26,6 +27,20 @@ namespace Modio
 													 {Modio::ModFileCookStatus::Failed, 3},
 													 {Modio::ModFileCookStatus::ModerationPending, 4},
 													 {Modio::ModFileCookStatus::ModerationRejected, 5}});
+
+	inline void from_json(const nlohmann::json& Json, Modio::CookUuid& Uuid)
+	{
+		using nlohmann::from_json;
+		std::string RawValue;
+		from_json(Json, RawValue);
+		Uuid = Modio::CookUuid(RawValue);
+	}
+
+	inline void to_json(nlohmann::json& Json, const Modio::CookUuid& Uuid)
+	{
+		using nlohmann::to_json;
+		to_json(Json, *Uuid);
+	}
 
 	inline void from_json(const nlohmann::json& Json, ModFileCookLog& Entry)
 	{
@@ -80,7 +95,7 @@ namespace Modio
 	/// @docnone
 	inline void to_json(nlohmann::json& Json, const Modio::ModFileCookInfo& ModFileCook)
 	{
-		Json = nlohmann::json {{"cook_uuid", ModFileCook.CookUuid},
+		Json = nlohmann::json {{"cook_uuid", *ModFileCook.CookUuid},
 							   {"modfile", ModFileCook.Modfile},
 							   {"platform", ModFileCook.Platform},
 							   {"status", ModFileCook.Status},

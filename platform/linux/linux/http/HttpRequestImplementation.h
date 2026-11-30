@@ -27,6 +27,8 @@ struct HttpRequestImplementation : public Modio::Detail::IHttpRequestImplementat
 	httpparser::Response ParsedResponseHeaders {};
 	std::size_t ResponseBodyReceivedLength = 0;
 	std::size_t CurrentChunkSizeRemaining = 0;
+	/// @brief Bytes of the CRLF following a chunk's data that still need to be skipped
+	std::size_t ChunkTrailerBytesRemaining = 0;
 	Modio::Optional<std::size_t> GetContentLength()
 	{
 		Modio::Optional<std::string> Res = GetHeaderValue("Content-Length");

@@ -102,7 +102,7 @@ namespace Modio
 
 								FoundMods.push_back(ModInfo.ModId);
 								Modio::Detail::Logger().Log(
-									Modio::LogLevel::Error, Modio::LogCategory::ModManagement,
+									Modio::LogLevel::Info, Modio::LogCategory::ModManagement,
 									"Installing mod {} to path: {}", ModInfo.ModId,
 									Modio::ToModioString(Modio::Detail::Services::GetGlobalService<Modio::Detail::FileService>()
 										.MakeModPath(ModInfo.ModId)

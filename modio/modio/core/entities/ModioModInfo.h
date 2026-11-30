@@ -78,6 +78,8 @@ namespace Modio
 		std::string ProfileDescriptionPlaintext {};
 		/// @brief URL to the mod profile
 		std::string ProfileURL {};
+		/// @brief URL to the mod's official homepage, or empty if it has none
+		std::string HomepageURL {};
 		/// @brief Information on the user who submitted the mod
 		Modio::User ProfileSubmittedBy {};
 		/// @brief Unix timestamp of the date the mod was registered
@@ -139,6 +141,7 @@ namespace Modio
 				(A.GalleryImages == B.GalleryImages) && (A.ModId == B.ModId) && (A.ProfileName == B.ProfileName) &&
 				(A.ProfileSummary == B.ProfileSummary) && (A.ProfileDescription == B.ProfileDescription) &&
 				(A.ProfileDescriptionPlaintext == B.ProfileDescriptionPlaintext) && (A.ProfileURL == B.ProfileURL) &&
+				(A.HomepageURL == B.HomepageURL) &&
 				(A.ProfileSubmittedBy == B.ProfileSubmittedBy) && (A.ProfileDateAdded == B.ProfileDateAdded) &&
 				(A.ProfileDateUpdated == B.ProfileDateUpdated) && (A.ProfileDateLive == B.ProfileDateLive) &&
 				(A.MetadataBlob == B.MetadataBlob) && (A.MetadataKvp == B.MetadataKvp) && (A.Tags == B.Tags) &&

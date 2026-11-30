@@ -9,7 +9,7 @@
  */
 
 #include <modio/ModioSDK.h>
-#import "ModioSDKHelper.h"
+#import "helpers/ModioSDKHelper.h"
 
 bool FinishBackGroundThread = false;
 

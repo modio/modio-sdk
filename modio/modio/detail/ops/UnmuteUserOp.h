@@ -33,6 +33,13 @@ namespace Modio
 					yield Modio::Detail::PerformRequestAndGetResponseAsync(
 						ResponseBodyBuffer, Modio::Detail::UnmuteAUserRequest.SetUserID(ID),
 						Modio::Detail::CachedResponse::Disallow, std::move(Self));
+
+					if (!ec)
+					{
+						// Cached responses (e.g. mod lists) may be missing content from the now-unmuted user
+						Detail::Services::GetGlobalService<Detail::CacheService>().ClearCache();
+					}
+
 					Self.complete(ec);
 					return;
 				}

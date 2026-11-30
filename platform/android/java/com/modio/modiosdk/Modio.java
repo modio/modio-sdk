@@ -1,20 +1,19 @@
 package com.modio.modiosdk;
 
 import android.app.Activity;
-import android.content.Context;
-import android.content.res.AssetManager;
 import android.util.Log;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.security.KeyStore;
+import java.security.cert.Certificate;
+import java.util.ArrayList;
+import java.util.Enumeration;
 
 import androidx.annotation.Keep;
 
 @Keep
 public class Modio {
+    private static final String TAG = "modio";
     private final Activity _context;
     private boolean bUseExternalStorageForMods = true;
 
@@ -23,14 +22,43 @@ public class Modio {
     {
         _context = context;
         this.bUseExternalStorageForMods = bUseExternalStorageForMods;
+        deleteLegacyCertificate();
     }
 
+    /**
+     * Returns all Root Certs from the device's system trust store for mbedtls's cert functionality. 
+     * User-installed certs are deliberately excluded.
+     */
     @Keep
-    public String getCertificatePath()
+    public byte[][] getSystemRootCertificates()
     {
-        copyAsset("modio.crt", _context.getFilesDir().getAbsolutePath() + "/" + "Certificates");
+        ArrayList<byte[]> roots = new ArrayList<>();
+        try {
+            KeyStore store = KeyStore.getInstance("AndroidCAStore");
+            store.load(null, null);
 
-        return _context.getFilesDir().getAbsolutePath() + "/" + "Certificates/modio.crt";
+            Enumeration<String> aliases = store.aliases();
+            while (aliases.hasMoreElements()) {
+                String alias = aliases.nextElement();
+                if (!alias.startsWith("system:")) {
+                    continue;
+                }
+                try {
+                    Certificate certificate = store.getCertificate(alias);
+                    if (certificate != null) {
+                        roots.add(certificate.getEncoded());
+                    }
+                }
+                catch (Exception e) {
+                    Log.w(TAG, "Skipping unreadable root certificate " + alias, e);
+                }
+            }
+        }
+        catch (Exception e) {
+            Log.e(TAG, "Could not read the AndroidCAStore trust store", e);
+            return new byte[0][];
+        }
+        return roots.toArray(new byte[0][]);
     }
 
     @Keep
@@ -50,63 +78,21 @@ public class Modio {
             return externalDir.getAbsolutePath() + "/";
         } else {
             // Fallback to internal if external is unavailable
-            return getInternalStorageDirectory(); 
+            return getInternalStorageDirectory();
         }
     }
 
-    @Keep
-    private void copyAsset(String asset, String to) {
-
-        File dir = new File(to);
-        if(!dir.exists()) {
-            dir.mkdirs();
-        }
-        AssetManager assetManager = _context.getAssets();
-        InputStream in = null;
-        OutputStream out = null;
+    /** Removes the certificate file older SDK versions copied to the device. */
+    private void deleteLegacyCertificate()
+    {
         try {
-            in = assetManager.open(asset);
-            File outFile = new File(to, asset);
-
-            if(outFile.exists()) {
-                Log.w("package:mine", "Certificate already exists: " + outFile.toString());
-                return;
-            }
-
-            out = new FileOutputStream(outFile);
-            copyFile(in, out);
-            Log.w("package:mine", "Copied - Certificate Path: " + to + "/" + asset);
-        }
-        catch(IOException e) {
-            e.printStackTrace();
-            Log.d(asset, "Failed copying " + asset);
-        }
-        finally {
-            if(in != null) {
-                try {
-                    in.close();
-                }
-                catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-            if(out != null) {
-                try {
-                    out.close();
-                }
-                catch (IOException e) {
-                    e.printStackTrace();
-                }
+            File legacy = new File(_context.getFilesDir(), "Certificates/modio.crt");
+            if (legacy.exists() && !legacy.delete()) {
+                Log.w(TAG, "Could not delete legacy certificate " + legacy);
             }
         }
-    }
-
-    @Keep
-    private void copyFile(InputStream in, OutputStream out) throws IOException {
-        byte[] buffer = new byte[1024];
-        int read;
-        while((read = in.read(buffer)) != -1) {
-            out.write(buffer, 0, read);
+        catch (Exception e) {
+            Log.w(TAG, "Could not delete legacy certificate", e);
         }
     }
 }

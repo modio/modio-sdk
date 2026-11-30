@@ -1163,6 +1163,7 @@ MODIODLL_EXPORT CModioString* GetModioModInfoProfileSummary(const CModioModInfo*
 MODIODLL_EXPORT CModioString* GetModioModInfoProfileDescription(const CModioModInfo* ModInfo);
 MODIODLL_EXPORT CModioString* GetModioModInfoProfileDescriptionPlaintext(const CModioModInfo* ModInfo);
 MODIODLL_EXPORT CModioString* GetModioModInfoProfileURL(const CModioModInfo* ModInfo);
+MODIODLL_EXPORT CModioString* GetModioModInfoHomepageURL(const CModioModInfo* ModInfo);
 MODIODLL_EXPORT CModioUser* GetModioModInfoProfileSubmittedBy(const CModioModInfo* ModInfo);
 MODIODLL_EXPORT int64_t GetModioModInfoProfileDateAdded(const CModioModInfo* ModInfo);
 MODIODLL_EXPORT int64_t GetModioModInfoProfileDateUpdated(const CModioModInfo* ModInfo);
@@ -1190,6 +1191,7 @@ MODIODLL_EXPORT void SetModioModInfoProfileSummary(CModioModInfo* Item, CModioSt
 MODIODLL_EXPORT void SetModioModInfoProfileDescription(CModioModInfo* Item, CModioString const* ProfileDescription);
 MODIODLL_EXPORT void SetModioModInfoProfileDescriptionPlaintext(CModioModInfo* Item, CModioString const* ProfileDescriptionPlaintext);
 MODIODLL_EXPORT void SetModioModInfoProfileURL(CModioModInfo* Item, CModioString const* ProfileURL);
+MODIODLL_EXPORT void SetModioModInfoHomepageURL(CModioModInfo* Item, CModioString const* HomepageURL);
 MODIODLL_EXPORT void SetModioModInfoProfileSubmittedBy(CModioModInfo* Item, CModioUser const* ProfileSubmittedBy);
 MODIODLL_EXPORT void SetModioModInfoProfileDateAdded(CModioModInfo* Item, int64_t ProfileDateAdded);
 MODIODLL_EXPORT void SetModioModInfoProfileDateUpdated(CModioModInfo* Item, int64_t ProfileDateUpdated);
