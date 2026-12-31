@@ -148,35 +148,14 @@ namespace Modio
 								return;
 							}
 
-							// As long as the no more "CompressionState.avail_in" bytes remain, calculate the rolling
-							// CRC
-							if (CompressionState.avail_in == 0)
+							// Only checksum the bytes consumed by this write.
+							InputCRC = Modio::Detail::CRC32(NextBuf.value(), InputCRC,
+															NextBuf->GetSize() - CompressionState.avail_in);
+							if (CompressionState.avail_in != 0)
 							{
-								// Calculate rolling CRC for this sub-buffer
-								InputCRC = Modio::Detail::CRC32(NextBuf.value(), InputCRC);
-							}
-							else
-							{
-								// In a very edge scenarios, CompressionState could have some "avail_in" bytes
-								// remaining, (despite a larger CompressedOutputBuffer). To make sure those bytes are
-								// compressed, a simple solution is outlined below:
-								// - Calculate the CRC of the bytes that were passed along
-								// - Move the "Seek" pointer of InputFile to the last successful bytes read
-								// - Clear the buffer to avoid any data mismatch
-
-								// In case of mismatch between BytesProcessed & total_in, only calculate
-								// the portion of NextBuf processed by the CompressionStream
-								InputCRC = Modio::Detail::CRC32(NextBuf.value(), InputCRC, CompressionState.avail_in);
-
-								// Then move the offset in the file to the last bytes read + 1, which is the section
+								// Re-read the unconsumed bytes on the next iteration.
 								InputFile->Seek(Modio::FileOffset(CompressionState.total_in));
-
-								// Make sure the InputFileBuffer is cleared so it does not try to "Take" a buffer
-								// in the next iteration
 								InputFileBuffer.Clear();
-
-								// Continue execution as normal, given that possibly avail_out could have something to
-								// process
 							}
 
 							// Check if we've generated any output yet, ie we've consumed some of the output buffer
