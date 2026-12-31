@@ -13,6 +13,7 @@
 #endif
 
 #include "modio/core/ModioBuffer.h"
+#include <algorithm>
 
 namespace Modio
 {
@@ -61,21 +62,13 @@ namespace Modio
 		uint32_t CRC32(Modio::Detail::Buffer& Data, uint32_t PreviousCRC32,
 					   Modio::Optional<std::size_t> UntilByte)
 		{
-			// Keep track of the number of bytes already accounted for
-			std::size_t ByteCounter = 0;
+			const std::size_t Size = Data.GetSize();
+			const std::size_t ByteCount = std::min(Size, UntilByte.value_or(Size));
+			const unsigned char* Bytes = Data.Data();
 			uint32_t CRC = ~PreviousCRC32;
-			for (const unsigned char& CurrentByte : Data)
+			for (std::size_t Index = 0; Index < ByteCount; ++Index)
 			{
-				CRC = (CRC >> 8) ^ Crc32Lookup[(CRC ^ CurrentByte) & 0xff];
-
-				ByteCounter += sizeof(const unsigned char);
-
-				// If the ByteCounter reaches or exceeds the "UntilByte", then we stop
-				// performing the CRC calculation
-				if (UntilByte.has_value() && ByteCounter >= UntilByte.value())
-				{
-					break;
-				}
+				CRC = (CRC >> 8) ^ Crc32Lookup[(CRC ^ Bytes[Index]) & 0xff];
 			}
 
 			return ~CRC;
